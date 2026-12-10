@@ -174,6 +174,8 @@
         </select>
         <select id="sortSelect" class="focus-ring rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
           <option value="status" selected>За статусом (пріоритет)</option>
+          <option value="priorityDesc">Пріоритет: 5 → 0 зірок</option>
+          <option value="priorityAsc">Пріоритет: 0 → 5 зірок</option>
           <option value="newest">Спочатку нові</option>
           <option value="priceAsc">Ціна: від дешевших</option>
           <option value="priceDesc">Ціна: від дорожчих</option>
@@ -243,6 +245,19 @@
           <p id="viewingPreview" class="mt-3 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.</p>
         </div>
         <label id="reasonWrap" class="hidden sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Причина відмови</span><input id="reason" placeholder="Чому не підійшла квартира?" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
+        <div class="sm:col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 dark:border-amber-500/20 dark:bg-amber-500/5">
+          <div class="text-sm font-semibold">Пріоритетність квартири</div>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">0 — можна жити, але без особливого захвату. 1 — непоганий варіант. 5 — майже недосяжний ідеал.</p>
+          <div id="priorityPicker" class="mt-2 flex flex-wrap items-center gap-1" role="group" aria-label="Оцінка квартири від 0 до 5 зірок">
+            <button type="button" data-rating="0" class="priority-choice rounded-lg border px-3 py-2 text-sm font-semibold">0</button>
+            <button type="button" data-rating="1" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="1 зірка">☆</button>
+            <button type="button" data-rating="2" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="2 зірки">☆☆</button>
+            <button type="button" data-rating="3" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="3 зірки">☆☆☆</button>
+            <button type="button" data-rating="4" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="4 зірки">☆☆☆☆</button>
+            <button type="button" data-rating="5" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="5 зірок">☆☆☆☆☆</button>
+          </div>
+          <input type="hidden" id="priority" value="0">
+        </div>
         <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Примітки</span><textarea id="notes" rows="3" placeholder="Умови, комунальні платежі, меблі, що уточнити..." class="focus-ring w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea></label>
         <div class="mt-2 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 sm:col-span-2 sm:flex-row sm:justify-between">
           <button type="button" id="deleteBtn" class="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Видалити запис</button>
@@ -501,13 +516,26 @@
       if (s === 'відмова' || s.includes('відмов')) return 4;
       return 5; // Будь-які інші або нові статуси — внизу.
     };
-    filtered.sort((a,b) => {
-      if (sort === 'priceAsc') return Number(a.price)-Number(b.price);
-      if (sort === 'priceDesc') return Number(b.price)-Number(a.price);
-      if (sort === 'areaDesc') return Number(b.area)-Number(a.area);
-      if (sort === 'newest') return new Date(b.createdAt || 0)-new Date(a.createdAt || 0);
-      const priorityDiff = statusPriority(a.status) - statusPriority(b.status);
-      return priorityDiff || (new Date(b.createdAt || 0)-new Date(a.createdAt || 0));
+    const starRating = apartment => Math.max(0, Math.min(5, Number(apartment.priority) || 0));
+    const newestFirst = (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    filtered.sort((a, b) => {
+      // Обране сортування завжди головне. Зірки — універсальний другорядний критерій.
+      // Для сортування за зірками напрямок, звісно, визначає сам користувач.
+      let primary = 0;
+      if (sort === 'priceAsc') primary = Number(a.price) - Number(b.price);
+      else if (sort === 'priceDesc') primary = Number(b.price) - Number(a.price);
+      else if (sort === 'areaDesc') primary = Number(b.area) - Number(a.area);
+      else if (sort === 'priorityDesc') primary = starRating(b) - starRating(a);
+      else if (sort === 'priorityAsc') primary = starRating(a) - starRating(b);
+      else if (sort === 'newest') primary = newestFirst(a, b);
+      else primary = statusPriority(a.status) - statusPriority(b.status);
+
+      if (primary !== 0) return primary;
+      if (sort !== 'priorityDesc' && sort !== 'priorityAsc') {
+        const stars = starRating(b) - starRating(a);
+        if (stars !== 0) return stars;
+      }
+      return newestFirst(a, b);
     });
     $('statTotal').textContent = apartments.length;
     $('statActive').textContent = apartments.filter(a => !['Зняли','Відмова'].includes(a.status)).length;
@@ -519,9 +547,11 @@
       const badge = statusStyles[a.status] || 'bg-slate-100 text-slate-600';
       const phone = a.phone ? `<a class="font-medium text-indigo-600 hover:underline dark:text-indigo-300" href="tel:${escapeHtml(a.phone)}">${escapeHtml(a.phone)}</a>` : '<span class="text-slate-400">Не вказано</span>';
       const reason = a.status === 'Відмова' && a.reason ? `<div class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"><b>Причина:</b> ${escapeHtml(a.reason)}</div>` : '';
+      const rating = Math.max(0, Math.min(5, Number(a.priority) || 0));
+      const priorityBadge = rating > 0 ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300" title="Пріоритетна квартира: ${rating}/5">★ ${rating}/5 · Пріоритетна</span>` : '';
       return `<article class="print-card flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/85">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge}">${escapeHtml(a.status || 'Написали')}</span><span class="text-xs text-slate-400">${escapeHtml(a.area)} м²</span></div>
+          <div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge}">${escapeHtml(a.status || 'Написали')}</span><span class="text-xs text-slate-400">${escapeHtml(a.area)} м²</span>${priorityBadge}</div>
           <h3 class="text-lg font-bold tracking-tight">${escapeHtml(a.address)}</h3></div>
           <div class="text-right"><div class="text-xl font-bold tracking-tight">€${money(a.price)}</div><div class="text-[11px] text-slate-400">на місяць</div></div>
         </div>
@@ -550,8 +580,31 @@
     $('modal').classList.add('hidden'); $('modal').classList.remove('flex');
     document.body.style.overflow = '';
   }
+  function setPriority(value) {
+    const rating = Math.max(0, Math.min(5, Number(value) || 0));
+    $('priority').value = String(rating);
+    document.querySelectorAll('.priority-choice').forEach(btn => {
+      const selected = Number(btn.dataset.rating) === rating;
+      btn.classList.toggle('border-amber-400', selected);
+      btn.classList.toggle('bg-amber-100', selected);
+      btn.classList.toggle('text-amber-900', selected);
+      btn.classList.toggle('dark:bg-amber-400/15', selected);
+      btn.classList.toggle('dark:text-amber-200', selected);
+      btn.classList.toggle('border-slate-200', !selected);
+      btn.classList.toggle('dark:border-slate-700', !selected);
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      if (Number(btn.dataset.rating) > 0) {
+        const n = Number(btn.dataset.rating);
+        btn.textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
+      }
+    });
+  }
+  $('priorityPicker').addEventListener('click', e => {
+    const button = e.target.closest('[data-rating]');
+    if (button) setPriority(button.dataset.rating);
+  });
   function resetForm() {
-    $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0]; $('available').value = 'Одразу';
+    $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0]; $('available').value = 'Одразу'; setPriority(0);
     $('modalTitle').textContent = 'Нова квартира'; $('deleteBtn').classList.add('hidden');
     $('reasonWrap').classList.add('hidden'); $('travelMinutes').value = 30; $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
   }
@@ -562,7 +615,7 @@
     resetForm();
     $('editId').value = a.id; $('url').value = a.url || ''; $('address').value = a.address || '';
     $('area').value = a.area || ''; $('price').value = a.price || ''; $('phone').value = a.phone || '';
-    $('status').value = a.status || STATUSES[0]; $('available').value = a.available || 'Одразу';
+    $('status').value = a.status || STATUSES[0]; $('available').value = a.available || 'Одразу'; setPriority(a.priority || 0);
     $('reason').value = a.reason || ''; $('notes').value = a.notes || '';
     $('viewingAt').value = a.viewingAt || ''; $('travelMinutes').value = a.travelMinutes ?? 30; updateViewingPreview();
     $('modalTitle').textContent = 'Редагувати квартиру'; $('deleteBtn').classList.remove('hidden');
@@ -581,7 +634,7 @@
       url: $('url').value.trim(), address: $('address').value.trim(),
       area: Number($('area').value), price: Number($('price').value),
       phone: $('phone').value.trim(), status: $('status').value,
-      available: $('available').value.trim(), reason: $('reason').value.trim(),
+      available: $('available').value.trim(), priority: Math.max(0, Math.min(5, Number($('priority').value) || 0)), reason: $('reason').value.trim(),
       viewingAt: $('viewingAt').value, travelMinutes: $('viewingAt').value ? Math.max(0, Number($('travelMinutes').value) || 0) : null,
       notes: $('notes').value.trim(), createdAt: id ? (apartments.find(a=>a.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
       updatedAt: new Date().toISOString()
