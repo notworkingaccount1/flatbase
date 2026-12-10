@@ -57,16 +57,33 @@
       line-height: 1.25;
     }
     button { white-space: normal; }
+    /* Усі елементи форм не можуть розширювати батьківський контейнер. */
+    input, select, textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea { width: 100%; }
+    main, header, header > *, header .no-print, nav, nav > *, label { min-width: 0; }
+    header .no-print { align-items: stretch; }
+    header .no-print > * { min-height: 44px; }
+    header .no-print button, header .no-print label { flex: 1 1 auto; }
     @media (max-width: 640px) {
+      main { padding-left: 12px !important; padding-right: 12px !important; }
+      header { align-items: stretch !important; flex-direction: column !important; }
+      header .no-print { display: flex !important; flex-direction: column !important; width: 100%; gap: 8px !important; }
+      header .no-print > *, header .no-print button, header .no-print label {
+        width: 100% !important; max-width: 100% !important; flex: 1 1 auto; min-height: 46px;
+      }
+      nav { display: flex !important; flex-direction: column !important; width: 100%; }
+      nav button { width: 100% !important; min-height: 46px; }
       #modal, #githubModal { padding: 10px !important; }
       #modal > div, #githubModal > div {
-        width: 100%;
-        border-radius: 20px;
-        padding: 18px;
+        width: 100%; max-width: 100%; min-width: 0; border-radius: 20px; padding: 16px;
       }
-      #githubModal .gh-actions { display: grid; grid-template-columns: 1fr; }
-      #githubModal .gh-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
-      #githubModal .gh-actions button { width: 100%; }
+      #modal form, #modal form > *, #githubModal > * { min-width: 0; max-width: 100%; }
+      #modal input, #modal select, #modal textarea,
+      #githubModal input, #githubModal select { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+      #githubModal .gh-actions { display: flex !important; flex-direction: column !important; width: 100%; }
+      #githubModal .gh-actions > div { display: flex !important; flex-direction: column !important; width: 100%; }
+      #githubModal .gh-actions button { width: 100% !important; max-width: 100%; }
+      .grid { min-width: 0; }
     }
 
   </style>
@@ -369,7 +386,7 @@
       remoteConflict = true; setSyncLabel('конфлікт');
       throw new Error('Базу вже змінив хтось інший. Натисни «Оновити з GitHub»; локальні незбережені зміни не відправлено.');
     }
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(apartments, null, 2) + '\\n')));
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(apartments, null, 2))));
     const response = await fetch(githubApiUrl(), {
       method: 'PUT',
       headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
