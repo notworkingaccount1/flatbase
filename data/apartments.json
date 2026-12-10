@@ -1,5 +1,23 @@
 [
   {
+    "id": "ef6627be-ba24-4387-ad16-59d9a17c9c72",
+    "url": "https://www.nehnutelnosti.sk/detail/Juoeu8dFu4D/prenajom-2-izboveho-bytu-56-m2-bratislava-lamac",
+    "address": "Studenohorská, Bratislava-Lamač",
+    "area": 56,
+    "price": 820,
+    "phone": "+421949786879",
+    "status": "Написали",
+    "available": "Одразу",
+    "priority": 4,
+    "reason": "",
+    "viewingAt": "",
+    "travelMinutes": null,
+    "notes": "ВІД ВЛАСНИКА - 2 місяці оплати\nрозташування гуд. 20 хв автобусом до роботи",
+    "createdAt": "2026-12-10T20:00:24.005Z",
+    "updatedAt": "2026-12-10T20:01:23.410Z",
+    "statusChangedAt": "2026-12-10T20:00:24.005Z"
+  },
+  {
     "id": "8625338f-d3af-4921-b44d-e7d87861263c",
     "url": "https://www.nehnutelnosti.sk/detail/JuVs2bMLFs6/emissen-na-prenajom-kompletne-zariadeny-2-izbovy-byt-s-loggiou-a-parkovanim-v-bratislave-bory-ulica-jana-langosa",
     "address": "Jána Langoša, Bratislava-Lamač",
