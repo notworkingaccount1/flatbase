@@ -2,7 +2,8 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Flatbase — shared apartment tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -20,6 +21,54 @@
     .focus-ring:focus { box-shadow: 0 0 0 3px rgba(99,102,241,.18); border-color: #818cf8; }
     .status-dot { width: 7px; height: 7px; border-radius: 999px; display:inline-block; }
     @media print { .no-print { display:none!important } body { background:white!important } .print-card { break-inside: avoid } }
+
+    /* Надійна поведінка модалок: скролиться весь вміст, а не сторінка позаду. */
+    #modal, #githubModal {
+      align-items: flex-start !important;
+      justify-content: center !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+    }
+    #modal > div, #githubModal > div {
+      width: min(100%, 720px);
+      max-height: none;
+      margin: 0 auto;
+      flex: 0 0 auto;
+    }
+    #githubModal > div { max-width: 600px; }
+    #modal label, #githubModal label { min-width: 0; }
+    #modal input, #modal select, #modal textarea,
+    #githubModal input, #githubModal select {
+      box-sizing: border-box;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    #modal textarea { min-height: 90px; }
+    button, [role="button"], label.cursor-pointer {
+      box-sizing: border-box;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1.25;
+    }
+    button { white-space: normal; }
+    @media (max-width: 640px) {
+      #modal, #githubModal { padding: 10px !important; }
+      #modal > div, #githubModal > div {
+        width: 100%;
+        border-radius: 20px;
+        padding: 18px;
+      }
+      #githubModal .gh-actions { display: grid; grid-template-columns: 1fr; }
+      #githubModal .gh-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
+      #githubModal .gh-actions button { width: 100%; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#0b1020] dark:text-slate-100">
@@ -40,6 +89,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 no-print">
+        <button id="publishBtn" class="hidden rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" type="button">Опублікувати</button>
         <button id="githubBtn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">GitHub: <span id="syncLabel">не підключено</span></button>
         <button id="themeBtn" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-600 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" title="Перемкнути тему">
           <span id="themeIcon">☾</span><span class="ml-2 hidden sm:inline">Тема</span>
@@ -142,7 +192,7 @@
     </footer>
   </main>
 
-  <div id="modal" class="fixed inset-0 z-30 hidden items-center justify-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-sm no-print">
+  <div id="modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm no-print">
     <div class="my-8 w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
       <div class="mb-5 flex items-start justify-between gap-4">
         <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Картка об'єкта</div><h2 id="modalTitle" class="mt-1 text-xl font-bold">Нова квартира</h2></div>
@@ -156,7 +206,7 @@
         <label><span class="mb-1.5 block text-sm font-medium">Ціна, € / місяць *</span><input id="price" type="number" min="0" step="1" required placeholder="750" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Телефон власника / агента</span><input id="phone" type="tel" placeholder="+421..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Статус</span><select id="status" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Коли звільняється</span><input id="available" placeholder="Наприклад, з 1 січня" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
+        <label><span class="mb-1.5 block text-sm font-medium">Коли звільняється</span><input id="available" value="Одразу" placeholder="Наприклад, з 1 січня" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <div class="sm:col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
           <div class="mb-3 flex items-center justify-between gap-2"><div><div class="text-sm font-semibold text-indigo-900 dark:text-indigo-200">▦ Огляд квартири</div><div class="text-xs text-indigo-700/80 dark:text-indigo-300/70">Заповни, коли час огляду вже узгоджено</div></div><button type="button" id="clearViewing" class="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300">Очистити</button></div>
           <div class="grid gap-3 sm:grid-cols-2">
@@ -174,7 +224,7 @@
       </form>
     </div>
   </div>
-  <div id="githubModal" class="fixed inset-0 z-40 hidden items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm no-print">
+  <div id="githubModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm no-print">
     <div class="my-8 w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
       <div class="mb-5 flex items-start justify-between gap-4">
         <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Спільна база</div><h2 class="mt-1 text-xl font-bold">Підключення GitHub</h2></div>
@@ -187,11 +237,11 @@
         <label><span class="mb-1.5 block text-sm font-medium">Шлях до JSON</span><input id="ghPath" value="data/apartments.json" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Fine-grained Personal Access Token</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
       </div>
-      <p class="mt-3 text-xs"><a class="font-semibold text-indigo-600 hover:underline dark:text-indigo-300" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Створити Fine-grained token у GitHub ↗</a></p>
       <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
-        Токен створюється в GitHub, не в цьому застосунку. Видай йому доступ лише до потрібного репозиторію та Contents: Read and write. Токен зберігається тільки в localStorage цього браузера. Не вводь його на чужих пристроях і ніколи не коміть його у репозиторій.
+        Токен створюється в GitHub. У Repository permissions обери лише <b>Contents → Read and write</b>; усі інші дозволи залишай <b>No access</b>. У Repository access обери <b>Only select repositories</b> і вкажи цей репозиторій. Токен зберігається тільки в localStorage цього браузера — не коміть його у репозиторій.
+        <a class="ml-1 font-semibold underline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Створити токен ↗</a>
       </div>
-      <div class="mt-5 flex flex-wrap justify-between gap-2">
+      <div class="mt-5 flex flex-wrap justify-between gap-2 gh-actions">
         <button id="disconnectGithub" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Від'єднати</button>
         <div class="flex gap-2"><button id="refreshGithub" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700">Оновити з GitHub</button><button id="connectGithub" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Підключити</button></div>
       </div>
@@ -220,6 +270,7 @@
   };
   const $ = id => document.getElementById(id);
   let apartments = loadData();
+  let baselineData = null;
   let calendarCursor = new Date();
   let calendarMode = 'month';
 
@@ -230,19 +281,25 @@
     } catch { return []; }
   }
   const GH_CONFIG_KEY = 'flatbase_github_config_v1';
-  let githubConfig = readGithubConfig();
+  function inferGithubConfigFromUrl() {
+    const host = location.hostname.toLowerCase();
+    const match = host.match(/^([a-z0-9-]+)\\.github\\.io$/);
+    const segments = location.pathname.split('/').filter(Boolean);
+    if (!match || !segments.length) return null;
+    return { owner: match[1], repo: decodeURIComponent(segments[0]), branch: 'main', path: 'data/apartments.json', token: '' };
+  }
+  const inferredGithubConfig = inferGithubConfigFromUrl();
+  let githubConfig = readGithubConfig() || inferredGithubConfig;
   let remoteSha = null;
   let remoteReady = false;
   let remoteConflict = false;
-  let syncQueue = Promise.resolve();
 
   function readGithubConfig() {
     try { return JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || 'null'); } catch { return null; }
   }
-  function githubApiUrl(withRef = true) {
+  function githubApiUrl() {
     const c = githubConfig;
-    const base = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}`;
-    return withRef ? `${base}?ref=${encodeURIComponent(c.branch || 'main')}` : base;
+    return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch || 'main')}`;
   }
   function githubHeaders() {
     const h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
@@ -250,17 +307,22 @@
     return h;
   }
   function setSyncLabel(value) { $('syncLabel').textContent = value; }
+  function cloneData(value) { return JSON.parse(JSON.stringify(value)); }
+  function dataSignature(value) { return JSON.stringify(value); }
+  function hasLocalChanges() {
+    return Array.isArray(baselineData) && dataSignature(apartments) !== dataSignature(baselineData);
+  }
+  function updatePublishButton() {
+    const dirty = hasLocalChanges();
+    const canPublish = dirty && remoteReady;
+    $('publishBtn').classList.toggle('hidden', !canPublish);
+    if (canPublish) setSyncLabel(githubConfig && githubConfig.token ? 'є неопубліковані зміни' : 'є локальні зміни');
+    else if (remoteReady) setSyncLabel(githubConfig && githubConfig.token ? 'синхронізовано' : 'тільки читання');
+  }
   function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
     render();
-    if (githubConfig && githubConfig.token && remoteReady && !remoteConflict) {
-      syncQueue = syncQueue.then(() => pushRemote()).catch(err => {
-        console.error(err); setSyncLabel('помилка');
-        toast('Не вдалося синхронізувати: ' + err.message);
-      });
-    } else if (githubConfig && !githubConfig.token) {
-      setSyncLabel('тільки читання');
-    }
+    updatePublishButton();
   }
   async function fetchRemote() {
     if (!githubConfig || !githubConfig.owner || !githubConfig.repo) throw new Error('Заповни owner і repository.');
@@ -268,7 +330,7 @@
     if (response.status === 404) throw new Error('Файл бази не знайдено. Перевір branch і шлях до JSON.');
     if (!response.ok) throw new Error(`GitHub API: ${response.status} ${response.statusText}`);
     const file = await response.json();
-    const decoded = decodeURIComponent(escape(atob((file.content || '').replace(/\n/g, ''))));
+    const decoded = decodeURIComponent(escape(atob((file.content || '').replace(/\\n/g, ''))));
     const parsed = JSON.parse(decoded);
     if (!Array.isArray(parsed)) throw new Error('У GitHub JSON має бути масив квартир.');
     return { data: parsed, sha: file.sha };
@@ -283,17 +345,18 @@
     localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(githubConfig));
     setSyncLabel('підключення…');
     const remote = await fetchRemote();
-    apartments = remote.data; remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
+    apartments = remote.data; baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
-    render(); setSyncLabel(token ? 'синхронізовано' : 'тільки читання');
+    render(); updatePublishButton();
     toast('Спільну базу завантажено');
   }
   async function refreshGithub() {
     if (!githubConfig) throw new Error('Спочатку налаштуй GitHub.');
+    if (hasLocalChanges() && !confirm('Є неопубліковані локальні зміни. Оновлення замінить їх даними з GitHub. Продовжити?')) return;
     const remote = await fetchRemote();
-    apartments = remote.data; remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
+    apartments = remote.data; baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
-    render(); setSyncLabel(githubConfig.token ? 'синхронізовано' : 'тільки читання');
+    render(); updatePublishButton();
     toast('Дані оновлено з GitHub');
   }
   async function pushRemote() {
@@ -306,8 +369,8 @@
       remoteConflict = true; setSyncLabel('конфлікт');
       throw new Error('Базу вже змінив хтось інший. Натисни «Оновити з GitHub»; локальні незбережені зміни не відправлено.');
     }
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(apartments, null, 2) + '\n')));
-    const response = await fetch(githubApiUrl(false), {
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(apartments, null, 2) + '\\n')));
+    const response = await fetch(githubApiUrl(), {
       method: 'PUT',
       headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: 'Update shared Flatbase database', content, sha: remoteSha, branch: githubConfig.branch || 'main' })
@@ -317,7 +380,9 @@
       if (response.status === 409 || response.status === 422) { remoteConflict = true; setSyncLabel('конфлікт'); }
       throw new Error(result.message || `GitHub API: ${response.status}`);
     }
-    remoteSha = result.content.sha; setSyncLabel('синхронізовано');
+    remoteSha = result.content.sha; baselineData = cloneData(apartments);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
+    remoteConflict = false; updatePublishButton(); setSyncLabel('опубліковано');
   }
   function escapeHtml(value='') {
     return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -446,7 +511,7 @@
     document.body.style.overflow = '';
   }
   function resetForm() {
-    $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0];
+    $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0]; $('available').value = 'Одразу';
     $('modalTitle').textContent = 'Нова квартира'; $('deleteBtn').classList.add('hidden');
     $('reasonWrap').classList.add('hidden'); $('travelMinutes').value = 30; $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
   }
@@ -457,7 +522,7 @@
     resetForm();
     $('editId').value = a.id; $('url').value = a.url || ''; $('address').value = a.address || '';
     $('area').value = a.area || ''; $('price').value = a.price || ''; $('phone').value = a.phone || '';
-    $('status').value = a.status || STATUSES[0]; $('available').value = a.available || '';
+    $('status').value = a.status || STATUSES[0]; $('available').value = a.available || 'Одразу';
     $('reason').value = a.reason || ''; $('notes').value = a.notes || '';
     $('viewingAt').value = a.viewingAt || ''; $('travelMinutes').value = a.travelMinutes ?? 30; updateViewingPreview();
     $('modalTitle').textContent = 'Редагувати квартиру'; $('deleteBtn').classList.remove('hidden');
@@ -482,7 +547,7 @@
       updatedAt: new Date().toISOString()
     };
     if (id) apartments = apartments.map(a => a.id === id ? record : a); else apartments.unshift(record);
-    saveData(); closeModal(); toast('Зміни збережено локально');
+    saveData(); closeModal(); toast('Зміни збережено локально. Натисни «Опублікувати», коли будеш готовий.');
   });
   $('deleteBtn').addEventListener('click', () => {
     const id = $('editId').value; if (!id || !confirm('Видалити цю квартиру з бази?')) return;
@@ -641,11 +706,10 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   function openGithubModal() {
-    if (githubConfig) {
-      $('ghOwner').value = githubConfig.owner || ''; $('ghRepo').value = githubConfig.repo || '';
-      $('ghBranch').value = githubConfig.branch || 'main'; $('ghPath').value = githubConfig.path || 'data/apartments.json';
-      $('ghToken').value = githubConfig.token || '';
-    }
+    const defaults = githubConfig || inferredGithubConfig || { owner: '', repo: '', branch: 'main', path: 'data/apartments.json', token: '' };
+    $('ghOwner').value = defaults.owner || ''; $('ghRepo').value = defaults.repo || '';
+    $('ghBranch').value = defaults.branch || 'main'; $('ghPath').value = defaults.path || 'data/apartments.json';
+    $('ghToken').value = defaults.token || '';
     $('githubModal').classList.remove('hidden'); $('githubModal').classList.add('flex');
   }
   function closeGithubModal() { $('githubModal').classList.add('hidden'); $('githubModal').classList.remove('flex'); }
@@ -660,8 +724,20 @@
     try { await refreshGithub(); closeGithubModal(); }
     catch (err) { $('githubHelp').textContent = err.message; }
   });
+  $('publishBtn').addEventListener('click', async () => {
+    try {
+      if (!githubConfig || !githubConfig.token) { openGithubModal(); $('githubHelp').textContent = 'Для публікації додай Personal Access Token з дозволом Contents → Read and write, потім натисни «Підключити».'; return; }
+      if (!remoteReady) throw new Error('Спочатку підключи GitHub і завантаж спільну базу.');
+      if (!hasLocalChanges()) { updatePublishButton(); return; }
+      await pushRemote();
+      toast('Зміни опубліковано в GitHub');
+    } catch (err) {
+      $('githubHelp').textContent = err.message;
+      if (remoteConflict) toast('Конфлікт версій: онови базу перед публікацією.');
+    }
+  });
   $('disconnectGithub').addEventListener('click', () => {
-    localStorage.removeItem(GH_CONFIG_KEY); githubConfig = null; remoteReady = false; remoteSha = null; remoteConflict = false;
+    localStorage.removeItem(GH_CONFIG_KEY); githubConfig = null; remoteReady = false; remoteSha = null; remoteConflict = false; baselineData = null; $('publishBtn').classList.add('hidden');
     $('ghToken').value = ''; setSyncLabel('не підключено'); closeGithubModal(); toast('GitHub від’єднано');
   });
 
@@ -677,10 +753,12 @@
   render();
   if (githubConfig && githubConfig.owner && githubConfig.repo) {
     setSyncLabel('завантаження…');
+    const localAtStartup = cloneData(apartments);
     fetchRemote().then(remote => {
-      apartments = remote.data; remoteSha = remote.sha; remoteReady = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments)); render();
-      setSyncLabel(githubConfig.token ? 'синхронізовано' : 'тільки читання');
+      baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true;
+      if (dataSignature(localAtStartup) === dataSignature(remote.data) || !localAtStartup.length) apartments = remote.data;
+      else apartments = localAtStartup;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments)); render(); updatePublishButton();
     }).catch(err => {
       console.error(err); setSyncLabel('офлайн');
       toast('GitHub недоступний: ' + err.message);
