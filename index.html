@@ -245,16 +245,26 @@
           <p id="viewingPreview" class="mt-3 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.</p>
         </div>
         <label id="reasonWrap" class="hidden sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Причина відмови</span><input id="reason" placeholder="Чому не підійшла квартира?" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <div class="sm:col-span-2 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 dark:border-amber-500/20 dark:bg-amber-500/5">
+        <div class="sm:col-span-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+          <style>
+            #priorityPicker .star-btn { width:40px; height:40px; padding:0; border-radius:10px; cursor:pointer; }
+            .star-btn svg { width:30px; height:30px; pointer-events:none; fill:transparent; stroke:#cbd5e1; stroke-width:1.6; stroke-linejoin:round;
+              transition: fill .18s, stroke .18s, opacity .18s, transform .25s cubic-bezier(.34,1.8,.64,1), filter .2s;
+              transition-delay: calc(var(--i) * 30ms); }
+            .dark .star-btn svg { stroke:#475569; }
+            .star-btn.is-hover svg { fill:#fde68a; stroke:#fbbf24; transform:translateY(-2px) scale(1.1); }
+            .dark .star-btn.is-hover svg { fill:rgba(251,191,36,.35); stroke:#fbbf24; }
+            .star-btn.is-on svg, .dark .star-btn.is-on svg { fill:#f59e0b; stroke:#d97706; filter:drop-shadow(0 2px 5px rgba(245,158,11,.4)); }
+            .star-btn.is-dim svg { opacity:.4; }
+            .star-btn:focus-visible { outline:2px solid #f59e0b; }
+            .star-btn.pop svg { animation: star-pop .4s ease-out calc(var(--i) * 45ms); }
+            @keyframes star-pop { 40% { transform:scale(1.35) rotate(-10deg); } 70% { transform:scale(.92); } }
+            @media (prefers-reduced-motion: reduce) { .star-btn svg { transition:none; animation:none !important; } }
+          </style>
           <div class="text-sm font-semibold">Пріоритетність квартири</div>
-          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">0 — можна жити, але без особливого захвату. 1 — непоганий варіант. 5 — майже недосяжний ідеал.</p>
-          <div id="priorityPicker" class="mt-2 flex flex-wrap items-center gap-1" role="group" aria-label="Оцінка квартири від 0 до 5 зірок">
-            <button type="button" data-rating="0" class="priority-choice rounded-lg border px-3 py-2 text-sm font-semibold">0</button>
-            <button type="button" data-rating="1" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="1 зірка">☆</button>
-            <button type="button" data-rating="2" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="2 зірки">☆☆</button>
-            <button type="button" data-rating="3" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="3 зірки">☆☆☆</button>
-            <button type="button" data-rating="4" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="4 зірки">☆☆☆☆</button>
-            <button type="button" data-rating="5" class="priority-choice rounded-lg border px-3 py-2 text-xl" aria-label="5 зірок">☆☆☆☆☆</button>
+          <div class="mt-1 flex flex-wrap items-center gap-x-3">
+            <div id="priorityPicker" class="flex" role="group" aria-label="Оцінка квартири від 0 до 5 зірок"></div>
+            <span id="priorityText" class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></span>
           </div>
           <input type="hidden" id="priority" value="0">
         </div>
@@ -580,29 +590,48 @@
     $('modal').classList.add('hidden'); $('modal').classList.remove('flex');
     document.body.style.overflow = '';
   }
-  function setPriority(value) {
-    const rating = Math.max(0, Math.min(5, Number(value) || 0));
-    $('priority').value = String(rating);
-    document.querySelectorAll('.priority-choice').forEach(btn => {
-      const selected = Number(btn.dataset.rating) === rating;
-      btn.classList.toggle('border-amber-400', selected);
-      btn.classList.toggle('bg-amber-100', selected);
-      btn.classList.toggle('text-amber-900', selected);
-      btn.classList.toggle('dark:bg-amber-400/15', selected);
-      btn.classList.toggle('dark:text-amber-200', selected);
-      btn.classList.toggle('border-slate-200', !selected);
-      btn.classList.toggle('dark:border-slate-700', !selected);
-      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-      if (Number(btn.dataset.rating) > 0) {
-        const n = Number(btn.dataset.rating);
-        btn.textContent = '★'.repeat(n) + '☆'.repeat(5 - n);
-      }
-    });
-  }
-  $('priorityPicker').addEventListener('click', e => {
-    const button = e.target.closest('[data-rating]');
-    if (button) setPriority(button.dataset.rating);
+  const PRIORITY_TEXT = ['Можна жити, без захвату', 'Непоганий варіант', 'Добрий', 'Дуже добрий', 'Чудовий', 'Майже недосяжний ідеал'];
+const picker = $('priorityPicker');
+picker.innerHTML = [1,2,3,4,5].map(n => `
+  <button type="button" class="star-btn" data-rating="${n}" style="--i:${n - 1}" aria-label="Оцінка ${n} з 5">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.15l-5.62 2.97 1.07-6.27L2.9 9.4l6.3-.9z"/></svg>
+  </button>`).join('');
+const stars = [...picker.children];
+
+function paintStars(hover = 0) {
+  const rating = Number($('priority').value);
+  stars.forEach((btn, i) => {
+    const n = i + 1;
+    btn.classList.toggle('is-on', n <= rating);
+    btn.classList.toggle('is-hover', n <= hover);
+    btn.classList.toggle('is-dim', hover > 0 && n > hover && n <= rating);
+    btn.setAttribute('aria-pressed', n === rating);
   });
+  $('priorityText').textContent = PRIORITY_TEXT[hover || rating];
+}
+function setPriority(value) {
+  $('priority').value = Math.max(0, Math.min(5, Number(value) || 0));
+  stars.forEach(btn => btn.classList.remove('pop'));
+  paintStars();
+}
+picker.addEventListener('click', e => {
+  const btn = e.target.closest('.star-btn');
+  if (!btn) return;
+  const n = Number(btn.dataset.rating);
+  const next = n === Number($('priority').value) ? 0 : n;
+  setPriority(next);
+  void picker.offsetWidth; // перезапуск анімації
+  stars.slice(0, next).forEach(s => s.classList.add('pop'));
+});
+picker.addEventListener('pointerover', e => {
+  const btn = e.target.closest('.star-btn');
+  if (btn && e.pointerType === 'mouse') paintStars(Number(btn.dataset.rating));
+});
+picker.addEventListener('pointerleave', () => paintStars());
+picker.addEventListener('focusin', e => {
+  if (e.target.matches(':focus-visible')) paintStars(Number(e.target.dataset.rating));
+});
+picker.addEventListener('focusout', () => paintStars());
   function resetForm() {
     $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0]; $('available').value = 'Одразу'; setPriority(0);
     $('modalTitle').textContent = 'Нова квартира'; $('deleteBtn').classList.add('hidden');
