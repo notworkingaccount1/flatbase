@@ -54,14 +54,14 @@
     "area": 37,
     "price": 700,
     "phone": "+421904244264",
-    "status": "Пройшли оглядки (чекаємо на відповідь)",
+    "status": "Відмова",
     "available": "01.01.27",
-    "reason": "",
+    "reason": "віддали іншим",
     "viewingAt": "2026-12-07T17:00",
     "travelMinutes": 40,
     "notes": "internet ? Зустріч - Polícia SR - Obvodné oddelenie PZ Petržalka - sever, Bohrova 1187/22, 851 01 Petržalka",
     "createdAt": "2026-12-07T08:15:01.034Z",
-    "updatedAt": "2026-12-07T14:30:36.715Z"
+    "updatedAt": "2026-12-10T14:11:04.582Z"
   },
   {
     "id": "2b1e9485-7c0f-4d16-8c7f-a2d729e2e0ca",
@@ -408,4 +408,4 @@
     "reason": "",
     "createdAt": "2026-12-02T09:00:00"
   }
-]
+]\n
