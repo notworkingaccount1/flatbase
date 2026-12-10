@@ -70,14 +70,15 @@
     "area": 52,
     "price": 850,
     "phone": "+421902206111",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "?? Душ",
     "createdAt": "2026-12-06T16:43:03.455Z",
-    "updatedAt": "2026-12-06T16:43:03.455Z"
+    "updatedAt": "2026-12-06T16:43:03.455Z",
+    "statusChangedAt": "2026-12-10T16:43:03.455Z"
   },
   {
     "id": "1c399861-bb48-4407-9b44-a02bff8561e2",
@@ -86,14 +87,15 @@
     "area": 38,
     "price": 750,
     "phone": "+421917052310",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-06T16:31:14.929Z",
-    "updatedAt": "2026-12-06T16:31:14.930Z"
+    "updatedAt": "2026-12-06T16:31:14.930Z",
+    "statusChangedAt": "2026-12-10T16:31:14.929Z"
   },
   {
     "id": "a0ef188e-7174-462f-8354-f93ef913ebc0",
@@ -102,14 +104,15 @@
     "area": 49,
     "price": 700,
     "phone": "+421948148594",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-05T15:46:00.605Z",
-    "updatedAt": "2026-12-05T15:46:00.606Z"
+    "updatedAt": "2026-12-05T15:46:00.606Z",
+    "statusChangedAt": "2026-12-09T15:46:00.605Z"
   },
   {
     "id": "36204ae2-9e4d-4fb7-b51c-a145d52241b1",
@@ -118,14 +121,15 @@
     "area": 25,
     "price": 590,
     "phone": "+421904403222",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-05T15:32:16.615Z",
-    "updatedAt": "2026-12-05T15:32:30.762Z"
+    "updatedAt": "2026-12-05T15:32:30.762Z",
+    "statusChangedAt": "2026-12-09T15:32:16.615Z"
   },
   {
     "id": "3095e56e-569d-4feb-b1a8-739230d91139",
@@ -150,14 +154,15 @@
     "area": 44,
     "price": 700,
     "phone": "+421940365679",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-05T15:21:10.984Z",
-    "updatedAt": "2026-12-05T15:21:10.984Z"
+    "updatedAt": "2026-12-05T15:21:10.984Z",
+    "statusChangedAt": "2026-12-09T15:21:10.984Z"
   },
   {
     "id": "46c5c22f-0ef5-4f93-b89e-4af307666a8e",
@@ -166,14 +171,15 @@
     "area": 27,
     "price": 650,
     "phone": "+421902787950",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "21.12.2026",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-05T06:50:18.643Z",
-    "updatedAt": "2026-12-05T06:50:18.643Z"
+    "updatedAt": "2026-12-05T06:50:18.643Z",
+    "statusChangedAt": "2026-12-09T06:50:18.643Z"
   },
   {
     "id": "d5f0a9e6-e1c8-48de-99ee-a96631e5e8fe",
@@ -198,14 +204,15 @@
     "area": 40,
     "price": 720,
     "phone": "+421944284592",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-04T17:49:42.550Z",
-    "updatedAt": "2026-12-04T17:49:42.550Z"
+    "updatedAt": "2026-12-04T17:49:42.550Z",
+    "statusChangedAt": "2026-12-08T17:49:42.550Z"
   },
   {
     "id": "f045cf02-b83a-4e89-b0bc-e0d705c460ed",
@@ -230,14 +237,15 @@
     "area": 36,
     "price": 600,
     "phone": "+421903939881",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "Так собі, але 600",
     "createdAt": "2026-11-30T18:07:00",
-    "updatedAt": "2026-12-02T08:40:02.009Z"
+    "updatedAt": "2026-12-02T08:40:02.009Z",
+    "statusChangedAt": "2026-12-04T17:07:00.000Z"
   },
   {
     "id": "apt-petrzalka-1",
@@ -246,14 +254,15 @@
     "area": 33,
     "price": 670,
     "phone": "+421911924044",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "01.01.2027",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-11-30T18:17:00",
-    "updatedAt": "2026-12-02T08:40:56.980Z"
+    "updatedAt": "2026-12-02T08:40:56.980Z",
+    "statusChangedAt": "2026-12-04T17:17:00.000Z"
   },
   {
     "id": "apt-fedinova",
@@ -262,14 +271,15 @@
     "area": 32,
     "price": 700,
     "phone": "+421902849022",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "Комісія +500 EUR. CHECK WITHOUT COMMISSION!",
     "createdAt": "2026-11-30T18:29:00",
-    "updatedAt": "2026-12-02T08:40:42.264Z"
+    "updatedAt": "2026-12-02T08:40:42.264Z",
+    "statusChangedAt": "2026-12-04T17:29:00.000Z"
   },
   {
     "id": "apt-devinska",
@@ -278,14 +288,15 @@
     "area": 28,
     "price": 650,
     "phone": "+421903939881",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "15.12.2026 або 01.01.2027",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "Комісія. Уточнити, яка дата правильна. Той самий номер, що й у першої квартири в Dubravka. Чекаємо на відповідь.",
     "createdAt": "2026-11-30T18:36:00",
-    "updatedAt": "2026-12-02T08:38:29.131Z"
+    "updatedAt": "2026-12-02T08:38:29.131Z",
+    "statusChangedAt": "2026-12-04T17:36:00.000Z"
   },
   {
     "id": "apt-mileticova",
@@ -294,14 +305,15 @@
     "area": 36,
     "price": 740,
     "phone": "+421905204590",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "Запитати, чому квартира так довго стоїть і не здається. Чому попередні орендарі відмовлялися?",
     "createdAt": "2026-12-01T09:41:00",
-    "updatedAt": "2026-12-02T08:38:15.290Z"
+    "updatedAt": "2026-12-02T08:38:15.290Z",
+    "statusChangedAt": "2026-12-05T08:41:00.000Z"
   },
   {
     "id": "apt-sancova",
@@ -310,14 +322,15 @@
     "area": 34,
     "price": 750,
     "phone": "+421948382082",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-01T09:50:00",
-    "updatedAt": "2026-12-02T08:37:38.660Z"
+    "updatedAt": "2026-12-02T08:37:38.660Z",
+    "statusChangedAt": "2026-12-05T08:50:00.000Z"
   },
   {
     "id": "apt-nova-ves",
@@ -326,14 +339,15 @@
     "area": 39,
     "price": 690,
     "phone": "+421903526220",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "01.01.2027",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "Подобається, але доступна з 01.01.2027.",
     "createdAt": "2026-12-01T09:57:00",
-    "updatedAt": "2026-12-02T08:36:54.950Z"
+    "updatedAt": "2026-12-02T08:36:54.950Z",
+    "statusChangedAt": "2026-12-05T08:57:00.000Z"
   },
   {
     "id": "apt-dubravka-2",
@@ -342,14 +356,15 @@
     "area": 37,
     "price": 770,
     "phone": "+421905372063",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "15.01.2027",
-    "reason": "",
+    "reason": "Ігнорує",
     "viewingAt": "",
     "travelMinutes": null,
     "notes": "",
     "createdAt": "2026-12-01T17:57:00",
-    "updatedAt": "2026-12-02T08:35:40.222Z"
+    "updatedAt": "2026-12-02T08:35:40.222Z",
+    "statusChangedAt": "2026-12-05T16:57:00.000Z"
   },
   {
     "id": "apt-jarabinkova",
@@ -358,12 +373,13 @@
     "area": 43,
     "price": 780,
     "phone": "+421905402742",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "08.12.2026",
-    "reason": "",
+    "reason": "Ігнорує",
     "notes": "",
     "createdAt": "2026-12-01T18:03:00",
-    "updatedAt": "2026-12-02T08:19:51.680Z"
+    "updatedAt": "2026-12-02T08:19:51.680Z",
+    "statusChangedAt": "2026-12-05T17:03:00.000Z"
   },
   {
     "id": "apt-hany-ponickej",
@@ -388,12 +404,13 @@
     "area": 59,
     "price": 750,
     "phone": "+421903738599",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "01.01.2027",
-    "reason": "",
+    "reason": "Ігнорує",
     "notes": "2-кімнатна квартира.",
     "createdAt": "2026-12-01T19:05:00",
-    "updatedAt": "2026-12-02T08:19:12.978Z"
+    "updatedAt": "2026-12-02T08:19:12.978Z",
+    "statusChangedAt": "2026-12-05T18:05:00.000Z"
   },
   {
     "id": "apt-landauova",
@@ -402,10 +419,11 @@
     "area": 37,
     "price": 800,
     "phone": "+421911551056",
-    "status": "Написали",
+    "status": "Відмова",
     "available": "Одразу",
     "notes": "",
-    "reason": "",
-    "createdAt": "2026-12-02T09:00:00"
+    "reason": "Ігнорує",
+    "createdAt": "2026-12-02T09:00:00",
+    "statusChangedAt": "2026-12-06T08:00:00.000Z"
   }
 ]
