@@ -225,7 +225,10 @@
     <div class="my-8 w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
       <div class="mb-5 flex items-start justify-between gap-4">
         <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Картка об'єкта</div><h2 id="modalTitle" class="mt-1 text-xl font-bold">Нова квартира</h2></div>
-        <button id="closeModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="whatsappModeBtn" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold dark:border-slate-700" title="Перемкнути спосіб підготовки повідомлення">Копіювати</button>
+          <button id="closeModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
+        </div>
       </div>
       <form id="apartmentForm" class="grid gap-4 sm:grid-cols-2">
         <input type="hidden" id="editId">
@@ -234,6 +237,11 @@
         <label><span class="mb-1.5 block text-sm font-medium">Площа, м² *</span><input id="area" type="number" min="0" step="0.1" required placeholder="34" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Ціна, € / місяць *</span><input id="price" type="number" min="0" step="1" required placeholder="750" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Телефон власника / агента</span><input id="phone" type="tel" placeholder="+421..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
+        <div class="sm:col-span-2 -mt-2">
+          <button type="button" id="generateMessageBtn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
+            Підготувати повідомлення власнику
+          </button>
+        </div>
         <label><span class="mb-1.5 block text-sm font-medium">Статус</span><select id="status" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></label>
         <label><span class="mb-1.5 block text-sm font-medium">Коли звільняється</span><input id="available" value="Одразу" placeholder="Наприклад, з 1 січня" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <div class="sm:col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
@@ -755,6 +763,184 @@ picker.addEventListener('focusout', () => paintStars());
     $('reasonWrap').classList.add('hidden'); $('travelMinutes').value = 30; $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
   }
   function updateReason() { $('reasonWrap').classList.toggle('hidden', $('status').value !== 'Відмова'); }
+
+  // flatbase_whatsapp_message_v1
+  const WHATSAPP_MODE_KEY = 'flatbase_whatsapp_auto_v1';
+
+  function normalizeSlovakPhone(value = '') {
+    let phone = String(value).trim();
+
+    // Залишаємо цифри та початковий плюс.
+    const hasPlus = phone.startsWith('+');
+    let digits = phone.replace(/\D/g, '');
+
+    if (!digits) return '';
+
+    // Словацький національний формат: 0xxxxxxxxx.
+    if (digits.startsWith('0') && digits.length === 10) {
+      return '+421' + digits.slice(1);
+    }
+
+    // Міжнародний формат без плюса.
+    if (digits.startsWith('421') && digits.length === 12) {
+      return '+' + digits;
+    }
+
+    // Уже міжнародний формат.
+    if (hasPlus && digits.startsWith('421')) {
+      return '+' + digits;
+    }
+
+    return phone;
+  }
+
+  function getApartmentMessageLocation() {
+    const raw = $('address').value.trim();
+    const firstPart = raw.split(',')[0].trim();
+
+    if (!firstPart) return 'na adrese';
+
+    const normalized = normalizeDistrictText(firstPart)
+      .replace(/[-–—]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const districtForms = {
+      'stare-mesto': ['v Starom Meste', 'stare mesto'],
+      'ruzinov': ['v Ružinove', 'ruzinov'],
+      'nove-mesto': ['v Novom Meste', 'nove mesto'],
+      'petrzalka': ['v Petržalke', 'petrzalka'],
+      'raca': ['v Rači', 'raca'],
+      'dubravka': ['v Dúbravke', 'dubravka'],
+      'lamac': ['v Lamači', 'lamac'],
+      'karlova-ves': ['v Karlovej Vsi', 'karlova ves'],
+      'devin': ['v Devíne', 'devin'],
+      'devinska-nova-ves': ['v Devínskej Novej Vsi', 'devinska nova ves'],
+      'vrakuna': ['vo Vrakuni', 'vrakuna'],
+      'podunajske-biskupice': ['v Podunajských Biskupiciach', 'podunajske biskupice'],
+      'vajnory': ['vo Vajnoroch', 'vajnory']
+    };
+
+    const district = DISTRICTS.find(d => {
+      const candidates = [d.label, ...(d.aliases || [])];
+
+      return candidates.some(alias => {
+        const candidate = normalizeDistrictText(alias)
+          .replace(/[-–—]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        return candidate === normalized;
+      });
+    });
+
+    if (district && districtForms[district.value]) {
+      return districtForms[district.value][0];
+    }
+
+    // Для назв вулиць не намагаємося вигадувати відмінювання.
+    return 'na ' + firstPart;
+  }
+
+  function buildApartmentMessage() {
+    const location = getApartmentMessageLocation();
+
+    return [
+      'Dobrý deň!',
+      'Píšem vám ohľadom bytu ' + location + '.',
+      'S priateľkou by sme mali záujem o obhliadku bytu. Bolo by to možné? Ak áno, kedy?',
+      'Ďakujem!'
+    ].join('\n');
+  }
+
+  function getWhatsappPhone() {
+    const normalized = normalizeSlovakPhone($('phone').value);
+    const digits = normalized.replace(/\D/g, '');
+
+    if (digits.length < 9) return '';
+
+    return digits;
+  }
+
+  async function copyApartmentMessage(message) {
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch (error) {
+      const textarea = document.createElement('textarea');
+      textarea.value = message;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      const copied = document.execCommand('copy');
+      textarea.remove();
+
+      if (!copied) throw new Error('Не вдалося скопіювати повідомлення.');
+    }
+  }
+
+  let whatsappMode = localStorage.getItem(WHATSAPP_MODE_KEY) === 'true';
+
+  function updateWhatsappModeButton() {
+    const button = $('whatsappModeBtn');
+    if (!button) return;
+
+    button.textContent = whatsappMode
+      ? 'WhatsApp: увімкнено'
+      : 'Копіювати';
+
+    button.classList.toggle('bg-green-50', whatsappMode);
+    button.classList.toggle('text-green-700', whatsappMode);
+    button.classList.toggle('dark:bg-green-500/10', whatsappMode);
+    button.classList.toggle('dark:text-green-300', whatsappMode);
+  }
+
+  async function prepareApartmentMessage() {
+    const message = buildApartmentMessage();
+
+    // Відкриваємо WhatsApp безпосередньо в обробнику кліку,
+    // щоб браузер не заблокував нову вкладку.
+    if (whatsappMode) {
+      const phone = getWhatsappPhone();
+
+      if (!phone) {
+        toast('Вкажи коректний номер телефону власника.');
+        return;
+      }
+
+      window.open(
+        'https://wa.me/' + phone + '?text=' + encodeURIComponent(message),
+        '_blank'
+      );
+    }
+
+    try {
+      await copyApartmentMessage(message);
+      toast(
+        whatsappMode
+          ? 'Повідомлення скопійовано й відкрито в WhatsApp.'
+          : 'Повідомлення скопійовано.'
+      );
+    } catch (error) {
+      toast(error.message || 'Не вдалося скопіювати повідомлення.');
+    }
+  }
+
+  $('phone').addEventListener('blur', () => {
+    $('phone').value = normalizeSlovakPhone($('phone').value);
+  });
+
+  $('whatsappModeBtn').addEventListener('click', () => {
+    whatsappMode = !whatsappMode;
+    localStorage.setItem(WHATSAPP_MODE_KEY, String(whatsappMode));
+    updateWhatsappModeButton();
+  });
+
+  $('generateMessageBtn').addEventListener('click', prepareApartmentMessage);
+
+  updateWhatsappModeButton();
+
   function openNew() { resetForm(); openModal(); }
   function openEdit(id) {
     const a = apartments.find(x => x.id === id); if (!a) return;
@@ -779,7 +965,7 @@ picker.addEventListener('focusout', () => paintStars());
       id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
       url: $('url').value.trim(), address: $('address').value.trim(),
       area: Number($('area').value), price: Number($('price').value),
-      phone: $('phone').value.trim(), status: $('status').value,
+      phone: normalizeSlovakPhone($('phone').value), status: $('status').value,
       available: $('available').value.trim(), priority: Math.max(0, Math.min(5, Number($('priority').value) || 0)), reason: $('reason').value.trim(),
       viewingAt: $('viewingAt').value, travelMinutes: $('viewingAt').value ? Math.max(0, Number($('travelMinutes').value) || 0) : null,
       notes: $('notes').value.trim(), createdAt: id ? (apartments.find(a=>a.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
