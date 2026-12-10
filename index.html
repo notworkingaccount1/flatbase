@@ -308,12 +308,14 @@
   const THEME_KEY = 'flatbase_theme';
   const STATUSES = [
     'Написали',
+    'В процесі листування',
     'Чекаємо оглядок',
     'Пройшли оглядки (чекаємо на відповідь)',
     'Зняли',
     'Відмова'
   ];
   const statusStyles = {
+    'В процесі листування': 'bg-teal-50 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300',
     'Написали': 'bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300',
     'Чекаємо оглядок': 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300',
     'Пройшли оглядки (чекаємо на відповідь)': 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300',
@@ -321,7 +323,12 @@
     'Відмова': 'bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300'
   };
   const $ = id => document.getElementById(id);
-  let apartments = loadData();
+  const DIFF_KEY = 'flatbase_diff_v1';
+  let base = loadData();
+  let diff = JSON.parse(localStorage.getItem(DIFF_KEY) || 'null') || {
+    added: [], changed: {}, deleted: []
+  };
+  let apartments = applyDiff(base, diff);
   let baselineData = null;
   let calendarCursor = new Date();
   let calendarMode = 'month';
@@ -372,23 +379,97 @@
     return h;
   }
   function setSyncLabel(value) { $('syncLabel').textContent = value; }
-  function cloneData(value) { return JSON.parse(JSON.stringify(value)); }
-  function dataSignature(value) { return JSON.stringify(value); }
-  function hasLocalChanges() {
-    return Array.isArray(baselineData) && dataSignature(apartments) !== dataSignature(baselineData);
+  /*SYNC*/
+  function cloneData(value) {
+    return JSON.parse(JSON.stringify(value));
   }
+
+  function makeDiff(from, to) {
+    const old = new Map(from.map(a => [a.id, a]));
+    const ids = new Set(to.map(a => a.id));
+
+    const d = {
+      added: [],
+      changed: {},
+      deleted: from.filter(a => !ids.has(a.id)).map(a => a.id)
+    };
+
+    for (const a of to) {
+      const o = old.get(a.id);
+
+      if (!o) {
+        d.added.push(a);
+        continue;
+      }
+
+      const fields = {};
+
+      for (const k of Object.keys({ ...o, ...a })) {
+        if (JSON.stringify(o[k]) !== JSON.stringify(a[k])) {
+          fields[k] = a[k] ?? null;
+        }
+      }
+
+      if (Object.keys(fields).length) d.changed[a.id] = fields;
+    }
+
+    return d;
+  }
+
+  function applyDiff(list, d) {
+    const gone = new Set(d.deleted);
+    const have = new Set(list.map(a => a.id));
+
+    return cloneData([
+      ...d.added.filter(a => !have.has(a.id)),
+      ...list
+        .filter(a => !gone.has(a.id))
+        .map(a => ({ ...a, ...d.changed[a.id] }))
+    ]);
+  }
+
+  /*END*/
+
+  function hasLocalChanges() {
+    const d = makeDiff(base, apartments);
+    return d.added.length + d.deleted.length +
+      Object.keys(d.changed).length > 0;
+  }
+
   function updatePublishButton() {
     const dirty = hasLocalChanges();
-    const canPublish = dirty && remoteReady;
-    $('publishBtn').classList.toggle('hidden', !canPublish);
-    if (canPublish) setSyncLabel(githubConfig && githubConfig.token ? 'є неопубліковані зміни' : 'є локальні зміни');
-    else if (remoteReady) setSyncLabel(githubConfig && githubConfig.token ? 'синхронізовано' : 'тільки читання');
+
+    $('publishBtn').classList.toggle(
+      'hidden', !(dirty && remoteReady)
+    );
+
+    if (remoteReady) {
+      setSyncLabel(
+        dirty ? 'є неопубліковані зміни' :
+        githubConfig.token ? 'синхронізовано' : 'тільки читання'
+      );
+    }
   }
+
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
+    diff = makeDiff(base, apartments);
+    localStorage.setItem(DIFF_KEY, JSON.stringify(diff));
     render();
     updatePublishButton();
   }
+
+  function adopt(remote) {
+    base = remote.data;
+    remoteSha = remote.sha;
+    remoteReady = true;
+    remoteConflict = false;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+
+    apartments = applyDiff(base, diff);
+    expireIgnored(apartments);
+  }
+
   async function fetchRemote() {
     if (!githubConfig || !githubConfig.owner || !githubConfig.repo) throw new Error('Заповни owner і repository.');
     const response = await fetch(githubApiUrl(), { headers: githubHeaders(), cache: 'no-store' });
@@ -410,45 +491,80 @@
     localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(githubConfig));
     setSyncLabel('підключення…');
     const remote = await fetchRemote();
-    apartments = remote.data; baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
+    adopt(remote);
     render(); updatePublishButton();
     toast('Спільну базу завантажено');
   }
   async function refreshGithub() {
     if (!githubConfig) throw new Error('Спочатку налаштуй GitHub.');
-    if (hasLocalChanges() && !confirm('Є неопубліковані локальні зміни. Оновлення замінить їх даними з GitHub. Продовжити?')) return;
     const remote = await fetchRemote();
-    apartments = remote.data; baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true; remoteConflict = false;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
+    adopt(remote);
     render(); updatePublishButton();
     toast('Дані оновлено з GitHub');
   }
   async function pushRemote() {
     if (!githubConfig || !githubConfig.token || !remoteReady) return;
+
     setSyncLabel('збереження…');
-    const latestResponse = await fetch(githubApiUrl(), { headers: githubHeaders(), cache: 'no-store' });
-    if (!latestResponse.ok) throw new Error(`Не вдалося перевірити версію бази (${latestResponse.status}).`);
-    const latest = await latestResponse.json();
-    if (latest.sha !== remoteSha) {
-      remoteConflict = true; setSyncLabel('конфлікт');
-      throw new Error('Базу вже змінив хтось інший. Натисни «Оновити з GitHub»; локальні незбережені зміни не відправлено.');
-    }
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(apartments, null, 2))));
+
+    const latest = await fetchRemote();
+    const merged = applyDiff(latest.data, diff);
+
+    expireIgnored(merged);
+
+    const content = btoa(
+      unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))
+    );
+
     const response = await fetch(githubApiUrl(), {
       method: 'PUT',
-      headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Update shared Flatbase database', content, sha: remoteSha, branch: githubConfig.branch || 'main' })
+      headers: {
+        ...githubHeaders(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: 'Update shared Flatbase database',
+        content,
+        sha: latest.sha,
+        branch: githubConfig.branch || 'main'
+      })
     });
+
     const result = await response.json();
+
     if (!response.ok) {
-      if (response.status === 409 || response.status === 422) { remoteConflict = true; setSyncLabel('конфлікт'); }
+      remoteConflict = response.status === 409;
+      updatePublishButton();
       throw new Error(result.message || `GitHub API: ${response.status}`);
     }
-    remoteSha = result.content.sha; baselineData = cloneData(apartments);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
-    remoteConflict = false; updatePublishButton(); setSyncLabel('опубліковано');
+
+    diff = { added: [], changed: {}, deleted: [] };
+    localStorage.removeItem(DIFF_KEY);
+
+    adopt({ data: merged, sha: result.content.sha });
+
+    render();
+    updatePublishButton();
   }
+
+  const IGNORE_DAYS = 4;
+
+  function expireIgnored(list) {
+    list.forEach(a => {
+      const deadline =
+        Date.parse(a.statusChangedAt || a.createdAt) +
+        IGNORE_DAYS * 86400000;
+
+      if (a.status !== 'Написали' || !(Date.now() > deadline)) return;
+
+      Object.assign(a, {
+        status: 'Відмова',
+        reason: 'Ігнорує',
+        statusChangedAt: new Date(deadline).toISOString()
+      });
+    });
+  }
+
   function escapeHtml(value='') {
     return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -522,9 +638,10 @@
       // Після огляду, очікуємо рішення власника.
       if (s.includes('пройшли огляд') || s.includes('після огляд') || s.includes('оглядк') && (s.includes('відповід') || s.includes('чекаємо'))) return 1;
       if (s.includes('чекаємо огляд') || s.includes('очікуємо огляд')) return 2;
-      if (s === 'написали' || s.includes('написали')) return 3;
-      if (s === 'відмова' || s.includes('відмов')) return 4;
-      return 5; // Будь-які інші або нові статуси — внизу.
+      if (s.includes('листуван')) return 3;
+      if (s.includes('написали')) return 4;
+      if (s === 'відмова' || s.includes('відмов')) return 5;
+      return 6; // Будь-які інші або нові статуси — внизу.
     };
     const starRating = apartment => Math.max(0, Math.min(5, Number(apartment.priority) || 0));
     const newestFirst = (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
@@ -653,7 +770,7 @@ picker.addEventListener('focusout', () => paintStars());
   function quickStatus(id) {
     const a = apartments.find(x => x.id === id); if (!a) return;
     const next = STATUSES[(STATUSES.indexOf(a.status) + 1 + STATUSES.length) % STATUSES.length];
-    a.status = next; saveData(); toast('Статус: ' + next);
+    a.status = next; a.statusChangedAt = new Date().toISOString(); saveData(); toast('Статус: ' + next);
   }
   $('apartmentForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -668,6 +785,9 @@ picker.addEventListener('focusout', () => paintStars());
       notes: $('notes').value.trim(), createdAt: id ? (apartments.find(a=>a.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+    const prev = apartments.find(a => a.id === id);
+    record.statusChangedAt = prev && prev.status === record.status
+      ? (prev.statusChangedAt || prev.createdAt) : record.updatedAt;
     if (id) apartments = apartments.map(a => a.id === id ? record : a); else apartments.unshift(record);
     saveData(); closeModal(); toast('Зміни збережено локально. Натисни «Опублікувати», коли будеш готовий.');
   });
@@ -869,18 +989,14 @@ picker.addEventListener('focusout', () => paintStars());
   document.documentElement.classList.toggle('dark', dark); $('themeIcon').textContent = dark ? '☀' : '☾';
 
   // Початкова база — наданий backup JSON (26 записів).
-  if (!localStorage.getItem(STORAGE_KEY)) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments));
-  }
+  expireIgnored(apartments);
   render();
   if (githubConfig && githubConfig.owner && githubConfig.repo) {
     setSyncLabel('завантаження…');
-    const localAtStartup = cloneData(apartments);
     fetchRemote().then(remote => {
-      baselineData = cloneData(remote.data); remoteSha = remote.sha; remoteReady = true;
-      if (dataSignature(localAtStartup) === dataSignature(remote.data) || !localAtStartup.length) apartments = remote.data;
-      else apartments = localAtStartup;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(apartments)); render(); updatePublishButton();
+      adopt(remote);
+      render();
+      updatePublishButton();
     }).catch(err => {
       console.error(err); setSyncLabel('офлайн');
       toast('GitHub недоступний: ' + err.message);
