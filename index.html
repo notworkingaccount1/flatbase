@@ -20,6 +20,19 @@
     input, textarea, select { outline: none; }
     .focus-ring:focus { box-shadow: 0 0 0 3px rgba(99,102,241,.18); border-color: #818cf8; }
     .status-dot { width: 7px; height: 7px; border-radius: 999px; display:inline-block; }
+    /* flatbase_new_card_scroll_bounce_v5 */
+    @keyframes newApartmentBounce {
+      0% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+      20% { transform: translateY(-10px) scale(1.015); box-shadow: 0 18px 38px rgba(99, 102, 241, 0.28), 0 0 0 3px rgba(99, 102, 241, 0.55); }
+      42% { transform: translateY(2px) scale(0.995); box-shadow: 0 10px 26px rgba(99, 102, 241, 0.22), 0 0 0 3px rgba(99, 102, 241, 0.45); }
+      62% { transform: translateY(-5px) scale(1.008); box-shadow: 0 14px 30px rgba(99, 102, 241, 0.18), 0 0 0 2px rgba(99, 102, 241, 0.35); }
+      82% { transform: translateY(0) scale(1); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1), 0 0 0 1px rgba(99, 102, 241, 0.2); }
+      100% { transform: translateY(0) scale(1); box-shadow: 0 12px 40px rgba(15, 23, 42, .07); }
+    }
+    .new-apartment-highlight {
+      animation: newApartmentBounce 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
+      border-color: #6366f1 !important;
+    }
     .calendar-toolbar { align-items: stretch; }
     .calendar-segment { min-height: 48px; align-items: stretch; flex-wrap: nowrap; }
     .calendar-segment > button { min-height: 40px; white-space: nowrap; }
@@ -358,6 +371,7 @@
   let baselineData = null;
   let calendarCursor = new Date();
   let calendarMode = 'month';
+  let highlightedApartmentId = null;
 
   function loadData() {
     try {
@@ -706,7 +720,7 @@
       const reason = a.status === 'Відмова' && a.reason ? `<div class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"><b>Причина:</b> ${escapeHtml(a.reason)}</div>` : '';
       const rating = Math.max(0, Math.min(5, Number(a.priority) || 0));
       const priorityBadge = rating > 0 ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300" title="Пріоритетна квартира: ${rating}/5">★ ${rating}/5 · Пріоритетна</span>` : '';
-      return `<article class="print-card flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/85">
+      return `<article data-apartment-id="${escapeHtml(a.id)}" class="${a.id === highlightedApartmentId ? 'new-apartment-highlight ' : ''}print-card flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/85">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge}">${escapeHtml(a.status || 'Написали')}</span><span class="text-xs text-slate-400">${escapeHtml(a.area)} м²</span>${priorityBadge}</div>
           <h3 class="text-lg font-bold tracking-tight">${escapeHtml(a.address)}</h3></div>
@@ -730,6 +744,14 @@
     $('apartmentList').querySelectorAll('[data-message]').forEach(btn => {
       btn.addEventListener('click', () => handleApartmentMessage(btn.dataset.message));
     });
+    if (highlightedApartmentId) {
+      const targetId = highlightedApartmentId;
+      highlightedApartmentId = null;
+      requestAnimationFrame(() => {
+        const card = $('apartmentList').querySelector(`[data-apartment-id="${CSS.escape(targetId)}"]`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
     if (!$('calendarView').classList.contains('hidden')) renderCalendar();
   }
   function openModal() {
@@ -1090,7 +1112,7 @@ picker.addEventListener('focusout', () => paintStars());
     const prev = apartments.find(a => a.id === id);
     record.statusChangedAt = prev && prev.status === record.status
       ? (prev.statusChangedAt || prev.createdAt) : record.updatedAt;
-    if (id) apartments = apartments.map(a => a.id === id ? record : a); else apartments.unshift(record);
+    if (id) apartments = apartments.map(a => a.id === id ? record : a); else { apartments.unshift(record); highlightedApartmentId = record.id; }
     saveData(); closeModal(); toast('Зміни збережено локально. Натисни «Опублікувати», коли будеш готовий.');
   });
   $('deleteBtn').addEventListener('click', () => {
