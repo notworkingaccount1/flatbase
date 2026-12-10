@@ -114,6 +114,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 no-print">
+        <button id="whatsappModeBtn" type="button" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">WhatsApp: ВИМКНЕНО</button>
         <button id="publishBtn" class="hidden rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" type="button">Опублікувати</button>
         <button id="githubBtn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">GitHub: <span id="syncLabel">не підключено</span></button>
         <button id="themeBtn" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-600 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" title="Перемкнути тему">
@@ -225,10 +226,7 @@
     <div class="my-8 w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
       <div class="mb-5 flex items-start justify-between gap-4">
         <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Картка об'єкта</div><h2 id="modalTitle" class="mt-1 text-xl font-bold">Нова квартира</h2></div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="whatsappModeBtn" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold dark:border-slate-700" title="Перемкнути спосіб підготовки повідомлення">Копіювати</button>
-          <button id="closeModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
-        </div>
+        <button id="closeModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
       </div>
       <form id="apartmentForm" class="grid gap-4 sm:grid-cols-2">
         <input type="hidden" id="editId">
@@ -237,11 +235,6 @@
         <label><span class="mb-1.5 block text-sm font-medium">Площа, м² *</span><input id="area" type="number" min="0" step="0.1" required placeholder="34" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Ціна, € / місяць *</span><input id="price" type="number" min="0" step="1" required placeholder="750" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <label><span class="mb-1.5 block text-sm font-medium">Телефон власника / агента</span><input id="phone" type="tel" placeholder="+421..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <div class="sm:col-span-2 -mt-2">
-          <button type="button" id="generateMessageBtn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">
-            Підготувати повідомлення власнику
-          </button>
-        </div>
         <label><span class="mb-1.5 block text-sm font-medium">Статус</span><select id="status" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></label>
         <label><span class="mb-1.5 block text-sm font-medium">Коли звільняється</span><input id="available" value="Одразу" placeholder="Наприклад, з 1 січня" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
         <div class="sm:col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
@@ -332,20 +325,62 @@
   };
   const $ = id => document.getElementById(id);
   const DIFF_KEY = 'flatbase_diff_v1';
+  const SETTINGS_ID = '__flatbase_settings__';
+
+  let baseSettings = { whatsappMode: false };
+  let sharedSettings = { whatsappMode: false };
+
   let base = loadData();
   let diff = JSON.parse(localStorage.getItem(DIFF_KEY) || 'null') || {
     added: [], changed: {}, deleted: []
   };
+
+  if (diff.settings) sharedSettings = { ...sharedSettings, ...diff.settings };
+
   let apartments = applyDiff(base, diff);
   let baselineData = null;
   let calendarCursor = new Date();
   let calendarMode = 'month';
 
+  function unpackSharedData(parsed) {
+    const list = Array.isArray(parsed) ? parsed : [];
+    const meta = list.find(item => item && item.id === SETTINGS_ID);
+
+    return {
+      data: list.filter(item => !item || item.id !== SETTINGS_ID),
+      settings: meta && meta.settings
+        ? { whatsappMode: !!meta.settings.whatsappMode }
+        : null
+    };
+  }
+
+  function serializeSharedData(data, settings) {
+    return [
+      ...data,
+      {
+        id: SETTINGS_ID,
+        __flatbaseMeta: true,
+        settings: { whatsappMode: !!settings.whatsappMode }
+      }
+    ];
+  }
+
   function loadData() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch { return []; }
+      const unpacked = unpackSharedData(parsed);
+
+      baseSettings = unpacked.settings || {
+        whatsappMode: localStorage.getItem('flatbase_whatsapp_auto_v1') === 'true'
+      };
+      sharedSettings = { ...baseSettings };
+
+      return unpacked.data;
+    } catch {
+      baseSettings = { whatsappMode: false };
+      sharedSettings = { ...baseSettings };
+      return [];
+    }
   }
   const GH_CONFIG_KEY = 'flatbase_github_config_v1';
   function inferGithubConfigFromUrl() {
@@ -440,8 +475,12 @@
 
   function hasLocalChanges() {
     const d = makeDiff(base, apartments);
-    return d.added.length + d.deleted.length +
+    const dataDirty = d.added.length + d.deleted.length +
       Object.keys(d.changed).length > 0;
+    const settingsDirty =
+      JSON.stringify(sharedSettings) !== JSON.stringify(baseSettings);
+
+    return dataDirty || settingsDirty;
   }
 
   function updatePublishButton() {
@@ -461,6 +500,13 @@
 
   function saveData() {
     diff = makeDiff(base, apartments);
+
+    if (JSON.stringify(sharedSettings) !== JSON.stringify(baseSettings)) {
+      diff.settings = { ...sharedSettings };
+    } else {
+      delete diff.settings;
+    }
+
     localStorage.setItem(DIFF_KEY, JSON.stringify(diff));
     render();
     updatePublishButton();
@@ -468,14 +514,26 @@
 
   function adopt(remote) {
     base = remote.data;
+    baseSettings = remote.settings
+      ? { ...remote.settings }
+      : { ...sharedSettings };
+
+    sharedSettings = diff.settings
+      ? { ...baseSettings, ...diff.settings }
+      : { ...baseSettings };
+
     remoteSha = remote.sha;
     remoteReady = true;
     remoteConflict = false;
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(serializeSharedData(base, baseSettings))
+    );
 
     apartments = applyDiff(base, diff);
     expireIgnored(apartments);
+    updateWhatsappModeButton();
   }
 
   async function fetchRemote() {
@@ -487,7 +545,14 @@
     const decoded = decodeURIComponent(escape(atob((file.content || '').replace(/\\n/g, ''))));
     const parsed = JSON.parse(decoded);
     if (!Array.isArray(parsed)) throw new Error('У GitHub JSON має бути масив квартир.');
-    return { data: parsed, sha: file.sha };
+
+    const unpacked = unpackSharedData(parsed);
+
+    return {
+      data: unpacked.data,
+      settings: unpacked.settings,
+      sha: file.sha
+    };
   }
   async function connectGithub() {
     const owner = $('ghOwner').value.trim(), repo = $('ghRepo').value.trim();
@@ -520,8 +585,14 @@
 
     expireIgnored(merged);
 
+    const mergedSettings = diff.settings
+      ? { ...diff.settings }
+      : { ...(latest.settings || baseSettings) };
+
+    const sharedPayload = serializeSharedData(merged, mergedSettings);
+
     const content = btoa(
-      unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))
+      unescape(encodeURIComponent(JSON.stringify(sharedPayload, null, 2)))
     );
 
     const response = await fetch(githubApiUrl(), {
@@ -549,7 +620,11 @@
     diff = { added: [], changed: {}, deleted: [] };
     localStorage.removeItem(DIFF_KEY);
 
-    adopt({ data: merged, sha: result.content.sha });
+    adopt({
+      data: merged,
+      settings: mergedSettings,
+      sha: result.content.sha
+    });
 
     render();
     updatePublishButton();
@@ -699,12 +774,15 @@
         ${reason}
         <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
           <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-300">Відкрити оголошення <span>↗</span></a>
-          <div class="flex gap-2 no-print"><button data-edit="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Редагувати</button><button data-status="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Статус</button></div>
+          <div class="flex flex-wrap gap-2 no-print"><button data-message="${escapeHtml(a.id)}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">Повідомлення</button><button data-edit="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Редагувати</button><button data-status="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Статус</button></div>
         </div>
       </article>`;
     }).join('');
     $('apartmentList').querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEdit(btn.dataset.edit)));
     $('apartmentList').querySelectorAll('[data-status]').forEach(btn => btn.addEventListener('click', () => quickStatus(btn.dataset.status)));
+    $('apartmentList').querySelectorAll('[data-message]').forEach(btn => {
+      btn.addEventListener('click', () => handleApartmentMessage(btn.dataset.message));
+    });
     if (!$('calendarView').classList.contains('hidden')) renderCalendar();
   }
   function openModal() {
@@ -764,15 +842,13 @@ picker.addEventListener('focusout', () => paintStars());
   }
   function updateReason() { $('reasonWrap').classList.toggle('hidden', $('status').value !== 'Відмова'); }
 
-  // flatbase_whatsapp_message_v1
-  const WHATSAPP_MODE_KEY = 'flatbase_whatsapp_auto_v1';
+
+  // flatbase_whatsapp_card_header_v2
 
   function normalizeSlovakPhone(value = '') {
-    let phone = String(value).trim();
-
-    // Залишаємо цифри та початковий плюс.
-    const hasPlus = phone.startsWith('+');
-    let digits = phone.replace(/\D/g, '');
+    const original = String(value).trim();
+    const hasPlus = original.startsWith('+');
+    const digits = original.replace(/\D/g, '');
 
     if (!digits) return '';
 
@@ -786,18 +862,15 @@ picker.addEventListener('focusout', () => paintStars());
       return '+' + digits;
     }
 
-    // Уже міжнародний формат.
     if (hasPlus && digits.startsWith('421')) {
       return '+' + digits;
     }
 
-    return phone;
+    return original;
   }
 
-  function getApartmentMessageLocation() {
-    const raw = $('address').value.trim();
-    const firstPart = raw.split(',')[0].trim();
-
+  function getApartmentMessageLocation(address = '') {
+    const firstPart = String(address).split(',')[0].trim();
     if (!firstPart) return 'na adrese';
 
     const normalized = normalizeDistrictText(firstPart)
@@ -806,19 +879,19 @@ picker.addEventListener('focusout', () => paintStars());
       .trim();
 
     const districtForms = {
-      'stare-mesto': ['v Starom Meste', 'stare mesto'],
-      'ruzinov': ['v Ružinove', 'ruzinov'],
-      'nove-mesto': ['v Novom Meste', 'nove mesto'],
-      'petrzalka': ['v Petržalke', 'petrzalka'],
-      'raca': ['v Rači', 'raca'],
-      'dubravka': ['v Dúbravke', 'dubravka'],
-      'lamac': ['v Lamači', 'lamac'],
-      'karlova-ves': ['v Karlovej Vsi', 'karlova ves'],
-      'devin': ['v Devíne', 'devin'],
-      'devinska-nova-ves': ['v Devínskej Novej Vsi', 'devinska nova ves'],
-      'vrakuna': ['vo Vrakuni', 'vrakuna'],
-      'podunajske-biskupice': ['v Podunajských Biskupiciach', 'podunajske biskupice'],
-      'vajnory': ['vo Vajnoroch', 'vajnory']
+      'stare-mesto': 'v Starom Meste',
+      'ruzinov': 'v Ružinove',
+      'nove-mesto': 'v Novom Meste',
+      'petrzalka': 'v Petržalke',
+      'raca': 'v Rači',
+      'dubravka': 'v Dúbravke',
+      'lamac': 'v Lamači',
+      'karlova-ves': 'v Karlovej Vsi',
+      'devin': 'v Devíne',
+      'devinska-nova-ves': 'v Devínskej Novej Vsi',
+      'vrakuna': 'vo Vrakuni',
+      'podunajske-biskupice': 'v Podunajských Biskupiciach',
+      'vajnory': 'vo Vajnoroch'
     };
 
     const district = DISTRICTS.find(d => {
@@ -835,15 +908,15 @@ picker.addEventListener('focusout', () => paintStars());
     });
 
     if (district && districtForms[district.value]) {
-      return districtForms[district.value][0];
+      return districtForms[district.value];
     }
 
-    // Для назв вулиць не намагаємося вигадувати відмінювання.
+    // Для назв вулиць не вигадуємо відмінювання.
     return 'na ' + firstPart;
   }
 
-  function buildApartmentMessage() {
-    const location = getApartmentMessageLocation();
+  function buildApartmentMessage(apartment) {
+    const location = getApartmentMessageLocation(apartment.address);
 
     return [
       'Dobrý deň!',
@@ -853,18 +926,32 @@ picker.addEventListener('focusout', () => paintStars());
     ].join('\n');
   }
 
-  function getWhatsappPhone() {
-    const normalized = normalizeSlovakPhone($('phone').value);
-    const digits = normalized.replace(/\D/g, '');
+  function updateWhatsappModeButton() {
+    const button = $('whatsappModeBtn');
+    if (!button) return;
 
-    if (digits.length < 9) return '';
+    const enabled = !!sharedSettings.whatsappMode;
 
-    return digits;
+    button.textContent = enabled
+      ? 'WhatsApp: УВІМКНЕНО'
+      : 'WhatsApp: ВИМКНЕНО';
+
+    button.setAttribute('aria-pressed', String(enabled));
+    button.title = enabled
+      ? 'Увімкнено: відкривати WhatsApp із готовим повідомленням'
+      : 'Вимкнено: лише копіювати текст';
+
+    button.classList.toggle('bg-green-50', enabled);
+    button.classList.toggle('text-green-700', enabled);
+    button.classList.toggle('border-green-300', enabled);
+    button.classList.toggle('dark:bg-green-500/10', enabled);
+    button.classList.toggle('dark:text-green-300', enabled);
   }
 
-  async function copyApartmentMessage(message) {
+  async function copyApartmentMessageV2(message) {
     try {
       await navigator.clipboard.writeText(message);
+      return;
     } catch (error) {
       const textarea = document.createElement('textarea');
       textarea.value = message;
@@ -880,48 +967,35 @@ picker.addEventListener('focusout', () => paintStars());
     }
   }
 
-  let whatsappMode = localStorage.getItem(WHATSAPP_MODE_KEY) === 'true';
+  async function handleApartmentMessage(id) {
+    const apartment = apartments.find(a => a.id === id);
+    if (!apartment) return;
 
-  function updateWhatsappModeButton() {
-    const button = $('whatsappModeBtn');
-    if (!button) return;
+    const message = buildApartmentMessage(apartment);
 
-    button.textContent = whatsappMode
-      ? 'WhatsApp: увімкнено'
-      : 'Копіювати';
+    if (sharedSettings.whatsappMode) {
+      const normalized = normalizeSlovakPhone(apartment.phone || '');
+      const phone = normalized.replace(/\D/g, '');
 
-    button.classList.toggle('bg-green-50', whatsappMode);
-    button.classList.toggle('text-green-700', whatsappMode);
-    button.classList.toggle('dark:bg-green-500/10', whatsappMode);
-    button.classList.toggle('dark:text-green-300', whatsappMode);
-  }
-
-  async function prepareApartmentMessage() {
-    const message = buildApartmentMessage();
-
-    // Відкриваємо WhatsApp безпосередньо в обробнику кліку,
-    // щоб браузер не заблокував нову вкладку.
-    if (whatsappMode) {
-      const phone = getWhatsappPhone();
-
-      if (!phone) {
-        toast('Вкажи коректний номер телефону власника.');
+      if (phone.length < 9) {
+        toast('У цієї квартири немає коректного номера телефону.');
         return;
       }
 
+      // Відкриваємо WhatsApp, але нічого не надсилаємо.
       window.open(
         'https://wa.me/' + phone + '?text=' + encodeURIComponent(message),
-        '_blank'
+        '_blank',
+        'noopener'
       );
+
+      toast('Повідомлення підготовлено у WhatsApp. Перевір його перед надсиланням.');
+      return;
     }
 
     try {
-      await copyApartmentMessage(message);
-      toast(
-        whatsappMode
-          ? 'Повідомлення скопійовано й відкрито в WhatsApp.'
-          : 'Повідомлення скопійовано.'
-      );
+      await copyApartmentMessageV2(message);
+      toast('Повідомлення скопійовано.');
     } catch (error) {
       toast(error.message || 'Не вдалося скопіювати повідомлення.');
     }
@@ -932,15 +1006,22 @@ picker.addEventListener('focusout', () => paintStars());
   });
 
   $('whatsappModeBtn').addEventListener('click', () => {
-    whatsappMode = !whatsappMode;
-    localStorage.setItem(WHATSAPP_MODE_KEY, String(whatsappMode));
+    sharedSettings = {
+      ...sharedSettings,
+      whatsappMode: !sharedSettings.whatsappMode
+    };
+
     updateWhatsappModeButton();
+    saveData();
+
+    toast(
+      sharedSettings.whatsappMode
+        ? 'Режим WhatsApp увімкнено. Опублікуй зміни для синхронізації.'
+        : 'Режим копіювання увімкнено. Опублікуй зміни для синхронізації.'
+    );
   });
 
-  $('generateMessageBtn').addEventListener('click', prepareApartmentMessage);
-
   updateWhatsappModeButton();
-
   function openNew() { resetForm(); openModal(); }
   function openEdit(id) {
     const a = apartments.find(x => x.id === id); if (!a) return;
@@ -1105,7 +1186,9 @@ picker.addEventListener('focusout', () => paintStars());
     $('themeIcon').textContent = dark ? '☀' : '☾';
   });
   $('exportBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(apartments, null, 2)], {type:'application/json'});
+    const blob = new Blob([
+      JSON.stringify(serializeSharedData(apartments, sharedSettings), null, 2)
+    ], {type:'application/json'});
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = `flatbase-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
     URL.revokeObjectURL(url); toast('Резервну копію підготовлено');
@@ -1116,8 +1199,19 @@ picker.addEventListener('focusout', () => paintStars());
       const imported = JSON.parse(await file.text());
       if (!Array.isArray(imported)) throw new Error('Очікується JSON-масив квартир');
       if (!confirm(`Імпортувати ${imported.length} записів? Поточні записи будуть замінені.`)) return;
-      apartments = imported.map(a => ({...a, id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()))}));
-      saveData(); toast('Імпорт завершено');
+      const unpacked = unpackSharedData(imported);
+      apartments = unpacked.data.map(a => ({
+        ...a,
+        id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()))
+      }));
+
+      if (unpacked.settings) {
+        sharedSettings = { ...unpacked.settings };
+      }
+
+      saveData();
+      updateWhatsappModeButton();
+      toast('Імпорт завершено');
     } catch(err) { alert('Не вдалося імпортувати файл: ' + err.message); }
     finally { e.target.value = ''; }
   });
