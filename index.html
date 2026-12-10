@@ -325,62 +325,21 @@
   };
   const $ = id => document.getElementById(id);
   const DIFF_KEY = 'flatbase_diff_v1';
-  const SETTINGS_ID = '__flatbase_settings__';
-
-  let baseSettings = { whatsappMode: false };
-  let sharedSettings = { whatsappMode: false };
-
   let base = loadData();
   let diff = JSON.parse(localStorage.getItem(DIFF_KEY) || 'null') || {
     added: [], changed: {}, deleted: []
   };
-
-  if (diff.settings) sharedSettings = { ...sharedSettings, ...diff.settings };
-
   let apartments = applyDiff(base, diff);
   let baselineData = null;
   let calendarCursor = new Date();
   let calendarMode = 'month';
 
-  function unpackSharedData(parsed) {
-    const list = Array.isArray(parsed) ? parsed : [];
-    const meta = list.find(item => item && item.id === SETTINGS_ID);
-
-    return {
-      data: list.filter(item => !item || item.id !== SETTINGS_ID),
-      settings: meta && meta.settings
-        ? { whatsappMode: !!meta.settings.whatsappMode }
-        : null
-    };
-  }
-
-  function serializeSharedData(data, settings) {
-    return [
-      ...data,
-      {
-        id: SETTINGS_ID,
-        __flatbaseMeta: true,
-        settings: { whatsappMode: !!settings.whatsappMode }
-      }
-    ];
-  }
-
   function loadData() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      const unpacked = unpackSharedData(parsed);
-
-      baseSettings = unpacked.settings || {
-        whatsappMode: localStorage.getItem('flatbase_whatsapp_auto_v1') === 'true'
-      };
-      sharedSettings = { ...baseSettings };
-
-      return unpacked.data;
-    } catch {
-      baseSettings = { whatsappMode: false };
-      sharedSettings = { ...baseSettings };
-      return [];
-    }
+      const list = Array.isArray(parsed) ? parsed : [];
+      return list.filter(item => !item || item.id !== '__flatbase_settings__');
+    } catch { return []; }
   }
   const GH_CONFIG_KEY = 'flatbase_github_config_v1';
   function inferGithubConfigFromUrl() {
@@ -475,12 +434,8 @@
 
   function hasLocalChanges() {
     const d = makeDiff(base, apartments);
-    const dataDirty = d.added.length + d.deleted.length +
+    return d.added.length + d.deleted.length +
       Object.keys(d.changed).length > 0;
-    const settingsDirty =
-      JSON.stringify(sharedSettings) !== JSON.stringify(baseSettings);
-
-    return dataDirty || settingsDirty;
   }
 
   function updatePublishButton() {
@@ -500,13 +455,6 @@
 
   function saveData() {
     diff = makeDiff(base, apartments);
-
-    if (JSON.stringify(sharedSettings) !== JSON.stringify(baseSettings)) {
-      diff.settings = { ...sharedSettings };
-    } else {
-      delete diff.settings;
-    }
-
     localStorage.setItem(DIFF_KEY, JSON.stringify(diff));
     render();
     updatePublishButton();
@@ -514,26 +462,14 @@
 
   function adopt(remote) {
     base = remote.data;
-    baseSettings = remote.settings
-      ? { ...remote.settings }
-      : { ...sharedSettings };
-
-    sharedSettings = diff.settings
-      ? { ...baseSettings, ...diff.settings }
-      : { ...baseSettings };
-
     remoteSha = remote.sha;
     remoteReady = true;
     remoteConflict = false;
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(serializeSharedData(base, baseSettings))
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
 
     apartments = applyDiff(base, diff);
     expireIgnored(apartments);
-    updateWhatsappModeButton();
   }
 
   async function fetchRemote() {
@@ -545,12 +481,8 @@
     const decoded = decodeURIComponent(escape(atob((file.content || '').replace(/\\n/g, ''))));
     const parsed = JSON.parse(decoded);
     if (!Array.isArray(parsed)) throw new Error('У GitHub JSON має бути масив квартир.');
-
-    const unpacked = unpackSharedData(parsed);
-
     return {
-      data: unpacked.data,
-      settings: unpacked.settings,
+      data: parsed.filter(item => !item || item.id !== '__flatbase_settings__'),
       sha: file.sha
     };
   }
@@ -585,14 +517,8 @@
 
     expireIgnored(merged);
 
-    const mergedSettings = diff.settings
-      ? { ...diff.settings }
-      : { ...(latest.settings || baseSettings) };
-
-    const sharedPayload = serializeSharedData(merged, mergedSettings);
-
     const content = btoa(
-      unescape(encodeURIComponent(JSON.stringify(sharedPayload, null, 2)))
+      unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))
     );
 
     const response = await fetch(githubApiUrl(), {
@@ -620,11 +546,7 @@
     diff = { added: [], changed: {}, deleted: [] };
     localStorage.removeItem(DIFF_KEY);
 
-    adopt({
-      data: merged,
-      settings: mergedSettings,
-      sha: result.content.sha
-    });
+    adopt({ data: merged, sha: result.content.sha });
 
     render();
     updatePublishButton();
@@ -843,7 +765,18 @@ picker.addEventListener('focusout', () => paintStars());
   function updateReason() { $('reasonWrap').classList.toggle('hidden', $('status').value !== 'Відмова'); }
 
 
-  // flatbase_whatsapp_card_header_v2
+
+  // flatbase_whatsapp_local_only_v5
+  const WHATSAPP_MODE_KEY = 'flatbase_whatsapp_mode_v1';
+
+  function isWhatsappModeEnabled() {
+    return localStorage.getItem(WHATSAPP_MODE_KEY) === 'true';
+  }
+
+  function setWhatsappModeEnabled(enabled) {
+    localStorage.setItem(WHATSAPP_MODE_KEY, String(!!enabled));
+    updateWhatsappModeButton();
+  }
 
   function normalizeSlovakPhone(value = '') {
     const original = String(value).trim();
@@ -852,12 +785,10 @@ picker.addEventListener('focusout', () => paintStars());
 
     if (!digits) return '';
 
-    // Словацький національний формат: 0xxxxxxxxx.
     if (digits.startsWith('0') && digits.length === 10) {
       return '+421' + digits.slice(1);
     }
 
-    // Міжнародний формат без плюса.
     if (digits.startsWith('421') && digits.length === 12) {
       return '+' + digits;
     }
@@ -896,13 +827,11 @@ picker.addEventListener('focusout', () => paintStars());
 
     const district = DISTRICTS.find(d => {
       const candidates = [d.label, ...(d.aliases || [])];
-
       return candidates.some(alias => {
         const candidate = normalizeDistrictText(alias)
           .replace(/[-–—]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
-
         return candidate === normalized;
       });
     });
@@ -911,13 +840,11 @@ picker.addEventListener('focusout', () => paintStars());
       return districtForms[district.value];
     }
 
-    // Для назв вулиць не вигадуємо відмінювання.
     return 'na ' + firstPart;
   }
 
   function buildApartmentMessage(apartment) {
     const location = getApartmentMessageLocation(apartment.address);
-
     return [
       'Dobrý deň!',
       'Píšem vám ohľadom bytu ' + location + '.',
@@ -930,16 +857,12 @@ picker.addEventListener('focusout', () => paintStars());
     const button = $('whatsappModeBtn');
     if (!button) return;
 
-    const enabled = !!sharedSettings.whatsappMode;
-
-    button.textContent = enabled
-      ? 'WhatsApp: УВІМКНЕНО'
-      : 'WhatsApp: ВИМКНЕНО';
-
+    const enabled = isWhatsappModeEnabled();
+    button.textContent = enabled ? 'WhatsApp: УВІМКНЕНО' : 'WhatsApp: ВИМКНЕНО';
     button.setAttribute('aria-pressed', String(enabled));
     button.title = enabled
-      ? 'Увімкнено: відкривати WhatsApp із готовим повідомленням'
-      : 'Вимкнено: лише копіювати текст';
+      ? 'Увімкнено локально: відкривати WhatsApp із готовим повідомленням'
+      : 'Вимкнено локально: лише копіювати текст';
 
     button.classList.toggle('bg-green-50', enabled);
     button.classList.toggle('text-green-700', enabled);
@@ -948,21 +871,19 @@ picker.addEventListener('focusout', () => paintStars());
     button.classList.toggle('dark:text-green-300', enabled);
   }
 
-  async function copyApartmentMessageV2(message) {
+  async function copyApartmentMessageLocal(message) {
     try {
       await navigator.clipboard.writeText(message);
       return;
-    } catch (error) {
+    } catch {
       const textarea = document.createElement('textarea');
       textarea.value = message;
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-
       const copied = document.execCommand('copy');
       textarea.remove();
-
       if (!copied) throw new Error('Не вдалося скопіювати повідомлення.');
     }
   }
@@ -973,7 +894,7 @@ picker.addEventListener('focusout', () => paintStars());
 
     const message = buildApartmentMessage(apartment);
 
-    if (sharedSettings.whatsappMode) {
+    if (isWhatsappModeEnabled()) {
       const normalized = normalizeSlovakPhone(apartment.phone || '');
       const phone = normalized.replace(/\D/g, '');
 
@@ -982,19 +903,17 @@ picker.addEventListener('focusout', () => paintStars());
         return;
       }
 
-      // Відкриваємо WhatsApp, але нічого не надсилаємо.
       window.open(
         'https://wa.me/' + phone + '?text=' + encodeURIComponent(message),
         '_blank',
         'noopener'
       );
-
       toast('Повідомлення підготовлено у WhatsApp. Перевір його перед надсиланням.');
       return;
     }
 
     try {
-      await copyApartmentMessageV2(message);
+      await copyApartmentMessageLocal(message);
       toast('Повідомлення скопійовано.');
     } catch (error) {
       toast(error.message || 'Не вдалося скопіювати повідомлення.');
@@ -1006,19 +925,9 @@ picker.addEventListener('focusout', () => paintStars());
   });
 
   $('whatsappModeBtn').addEventListener('click', () => {
-    sharedSettings = {
-      ...sharedSettings,
-      whatsappMode: !sharedSettings.whatsappMode
-    };
-
-    updateWhatsappModeButton();
-    saveData();
-
-    toast(
-      sharedSettings.whatsappMode
-        ? 'Режим WhatsApp увімкнено. Опублікуй зміни для синхронізації.'
-        : 'Режим копіювання увімкнено. Опублікуй зміни для синхронізації.'
-    );
+    const next = !isWhatsappModeEnabled();
+    setWhatsappModeEnabled(next);
+    toast(next ? 'Локальний режим WhatsApp увімкнено.' : 'Локальний режим копіювання увімкнено.');
   });
 
   updateWhatsappModeButton();
@@ -1186,9 +1095,7 @@ picker.addEventListener('focusout', () => paintStars());
     $('themeIcon').textContent = dark ? '☀' : '☾';
   });
   $('exportBtn').addEventListener('click', () => {
-    const blob = new Blob([
-      JSON.stringify(serializeSharedData(apartments, sharedSettings), null, 2)
-    ], {type:'application/json'});
+    const blob = new Blob([JSON.stringify(apartments, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = `flatbase-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
     URL.revokeObjectURL(url); toast('Резервну копію підготовлено');
@@ -1199,19 +1106,10 @@ picker.addEventListener('focusout', () => paintStars());
       const imported = JSON.parse(await file.text());
       if (!Array.isArray(imported)) throw new Error('Очікується JSON-масив квартир');
       if (!confirm(`Імпортувати ${imported.length} записів? Поточні записи будуть замінені.`)) return;
-      const unpacked = unpackSharedData(imported);
-      apartments = unpacked.data.map(a => ({
-        ...a,
-        id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()))
-      }));
-
-      if (unpacked.settings) {
-        sharedSettings = { ...unpacked.settings };
-      }
-
-      saveData();
-      updateWhatsappModeButton();
-      toast('Імпорт завершено');
+      apartments = imported
+        .filter(a => !a || a.id !== '__flatbase_settings__')
+        .map(a => ({...a, id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()))}));
+      saveData(); toast('Імпорт завершено');
     } catch(err) { alert('Не вдалося імпортувати файл: ' + err.message); }
     finally { e.target.value = ''; }
   });
