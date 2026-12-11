@@ -609,7 +609,33 @@
 
   const IGNORE_DAYS = 4;
 
+  const VIEWING_WAIT_STATUS = 'Чекаємо оглядок';
+  const VIEWING_DONE_STATUS = 'Пройшли оглядки (чекаємо на відповідь)';
+
+  function expireCompletedViewings(list, nowMs = Date.now()) {
+    // flatbase_auto_viewing_statuses_v1
+    let changed = false;
+    list.forEach(a => {
+      if (!a || !a.viewingAt) return;
+      if (['Зняли', 'Відмова', VIEWING_DONE_STATUS].includes(a.status)) return;
+
+      const startMs = new Date(a.viewingAt).getTime();
+      if (Number.isNaN(startMs)) return;
+
+      const travelMs = Math.max(0, Number(a.travelMinutes) || 0) * 60000;
+      const homeEndMs = startMs + 30 * 60000 + travelMs;
+
+      if (nowMs >= homeEndMs) {
+        a.status = VIEWING_DONE_STATUS;
+        a.statusChangedAt = new Date(homeEndMs).toISOString();
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   function expireIgnored(list) {
+    let changed = false;
     list.forEach(a => {
       const deadline =
         Date.parse(a.statusChangedAt || a.createdAt) +
@@ -622,7 +648,10 @@
         reason: 'Ігнорує',
         statusChangedAt: new Date(deadline).toISOString()
       });
+      changed = true;
     });
+    if (expireCompletedViewings(list)) changed = true;
+    return changed;
   }
 
   function escapeHtml(value='') {
@@ -750,6 +779,11 @@
 
   function render() {
     const nowMs = Date.now();
+    if (expireCompletedViewings(apartments, nowMs)) {
+      diff = makeDiff(base, apartments);
+      localStorage.setItem(DIFF_KEY, JSON.stringify(diff));
+      updatePublishButton();
+    }
     const query = $('searchInput').value.trim().toLowerCase();
     const districtRegex = buildDistrictRegex($('districtFilter').value);
     const status = $('statusFilter').value;
@@ -1250,6 +1284,16 @@ picker.addEventListener('focusout', () => paintStars());
       notes: $('notes').value.trim(), createdAt: id ? (apartments.find(a=>a.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+    if (record.viewingAt && ['Написали', 'В процесі листування'].includes(record.status)) {
+      record.status = VIEWING_WAIT_STATUS;
+    }
+    if (record.viewingAt && !['Зняли', 'Відмова'].includes(record.status)) {
+      const startMs = new Date(record.viewingAt).getTime();
+      const travelMs = Math.max(0, Number(record.travelMinutes) || 0) * 60000;
+      if (!Number.isNaN(startMs) && Date.now() >= startMs + 30 * 60000 + travelMs) {
+        record.status = VIEWING_DONE_STATUS;
+      }
+    }
     const prev = apartments.find(a => a.id === id);
     record.statusChangedAt = prev && prev.status === record.status
       ? (prev.statusChangedAt || prev.createdAt) : record.updatedAt;
@@ -1373,7 +1417,13 @@ picker.addEventListener('focusout', () => paintStars());
   $('prevMonth').addEventListener('click', () => moveCalendar(-1));
   $('nextMonth').addEventListener('click', () => moveCalendar(1));
   $('todayMonth').addEventListener('click', () => { calendarCursor=new Date(); renderCalendar(); });
-  $('viewingAt').addEventListener('input', updateViewingPreview);
+  $('viewingAt').addEventListener('input', () => {
+    updateViewingPreview();
+    if ($('viewingAt').value && ['Написали', 'В процесі листування'].includes($('status').value)) {
+      $('status').value = VIEWING_WAIT_STATUS;
+      updateReason();
+    }
+  });
   $('travelMinutes').addEventListener('input', updateViewingPreview);
   $('clearViewing').addEventListener('click', () => { $('viewingAt').value=''; $('travelMinutes').value=30; updateViewingPreview(); });
 
