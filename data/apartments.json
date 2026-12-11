@@ -126,18 +126,20 @@
   {
     "id": "32d4722d-d6e0-4f41-a28e-302b4e08acd2",
     "url": "https://www.nehnutelnosti.sk/detail/Ju54noVGNfh/ponukame-na-prenajom-1-izb-byt-saratovska-ul-dubravka",
-    "address": "Saratovská, Bratislava-Dúbravka",
+    "address": "Saratovská 8, Bratislava-Dúbravka",
     "area": 40,
     "price": 770,
     "phone": "+421903210582",
-    "status": "Написали",
+    "status": "Чекаємо оглядок",
     "available": "Одразу",
     "reason": "",
-    "viewingAt": "",
-    "travelMinutes": null,
-    "notes": "",
+    "viewingAt": "2026-12-14T15:00",
+    "travelMinutes": 35,
+    "notes": "Вранці написати на WhatsApp: +421917832641, перед оглядкою",
     "createdAt": "2026-12-07T13:00:26.267Z",
-    "updatedAt": "2026-12-07T13:00:26.268Z"
+    "updatedAt": "2026-12-11T12:39:21.406Z",
+    "priority": 0,
+    "statusChangedAt": "2026-12-11T12:39:21.406Z"
   },
   {
     "id": "e88034d9-4409-416b-819d-d9123910b2bd",
