@@ -959,13 +959,9 @@ picker.addEventListener('focusout', () => paintStars());
   }
 
   function getApartmentMessageLocation(address = '') {
-    const firstPart = String(address).split(',')[0].trim();
-    if (!firstPart) return 'na adrese';
-
-    const normalized = normalizeDistrictText(firstPart)
-      .replace(/[-–—]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    // flatbase_district_locative_no_street_v1
+    const raw = String(address).trim();
+    if (!raw) return 'na adrese';
 
     const districtForms = {
       'stare-mesto': 'v Starom Meste',
@@ -983,22 +979,57 @@ picker.addEventListener('focusout', () => paintStars());
       'vajnory': 'vo Vajnoroch'
     };
 
-    const district = DISTRICTS.find(d => {
-      const candidates = [d.label, ...(d.aliases || [])];
-      return candidates.some(alias => {
-        const candidate = normalizeDistrictText(alias)
-          .replace(/[-–—]+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        return candidate === normalized;
-      });
-    });
+    const cleanPhrase = str => normalizeDistrictText(str)
+      .replace(/[–—-]+/g, ' ')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
-    if (district && districtForms[district.value]) {
-      return districtForms[district.value];
+    const findDistrictInText = text => {
+      const normText = ' ' + cleanPhrase(text) + ' ';
+      if (!normText.trim()) return null;
+
+      for (const d of DISTRICTS) {
+        if (!districtForms[d.value]) continue;
+        const candidates = [d.label, ...(d.aliases || [])];
+        const matched = candidates.some(alias => {
+          const cand = cleanPhrase(alias);
+          if (!cand) return false;
+          const re = new RegExp('(?:^|\\s)' + escapeRegex(cand) + '(?:$|\\s)', 'i');
+          return re.test(normText.trim());
+        });
+        if (matched) return districtForms[d.value];
+      }
+      return null;
+    };
+
+    const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
+    const hasComma = raw.includes(',');
+
+    // Якщо немає коми — перевіряємо весь рядок (наприклад, "Bratislava - Dúbravka" або "Dúbravka").
+    if (!hasComma) {
+      const matchedDistrict = findDistrictInText(raw);
+      if (matchedDistrict) return matchedDistrict;
+      return 'na ' + raw;
     }
 
-    return 'na ' + firstPart;
+    // Якщо кома є, але після неї лише "Bratislava" або дубль району (без назви вулиці), теж підставляємо район.
+    const firstPart = parts[0] || '';
+    const restPart = parts.slice(1).join(', ');
+    const restCleaned = cleanPhrase(restPart).replace(/\bbratislava\b/gi, '').trim();
+    const matchedInFirst = findDistrictInText(firstPart);
+    const matchedInRest = findDistrictInText(restCleaned);
+
+    if (!restCleaned && (matchedInFirst || matchedInRest)) {
+      return matchedInFirst || matchedInRest;
+    }
+
+    if (matchedInFirst && !restCleaned) {
+      return matchedInFirst;
+    }
+
+    // Якщо вказана вулиця — не вигадуємо відмінювання вулиці.
+    return 'na ' + (firstPart || raw);
   }
 
   function buildApartmentMessage(apartment) {
