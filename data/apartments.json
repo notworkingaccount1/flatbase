@@ -74,20 +74,20 @@
   {
     "id": "ef6627be-ba24-4387-ad16-59d9a17c9c72",
     "url": "https://www.nehnutelnosti.sk/detail/Juoeu8dFu4D/prenajom-2-izboveho-bytu-56-m2-bratislava-lamac",
-    "address": "Studenohorská, Bratislava-Lamač",
+    "address": "Studenohorská 36, Bratislava-Lamač",
     "area": 56,
     "price": 820,
     "phone": "+421949786879",
-    "status": "Написали",
+    "status": "Чекаємо оглядок",
     "available": "Одразу",
     "priority": 4,
     "reason": "",
-    "viewingAt": "",
-    "travelMinutes": null,
+    "viewingAt": "2026-12-15T14:45",
+    "travelMinutes": 30,
     "notes": "ВІД ВЛАСНИКА - 2 місяці оплати\nрозташування гуд. 20 хв автобусом до роботи",
     "createdAt": "2026-12-10T20:00:24.005Z",
-    "updatedAt": "2026-12-10T20:01:23.410Z",
-    "statusChangedAt": "2026-12-10T20:00:24.005Z"
+    "updatedAt": "2026-12-11T12:51:40.444Z",
+    "statusChangedAt": "2026-12-11T12:51:40.444Z"
   },
   {
     "id": "8625338f-d3af-4921-b44d-e7d87861263c",
