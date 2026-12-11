@@ -6,16 +6,16 @@
     "area": 30,
     "price": 680,
     "phone": "+421904216939",
-    "status": "Написали",
+    "status": "Чекаємо оглядок",
     "available": "01.01.2027",
     "priority": 0,
     "reason": "",
-    "viewingAt": "",
-    "travelMinutes": null,
+    "viewingAt": "2026-12-14T19:00",
+    "travelMinutes": 60,
     "notes": "",
     "createdAt": "2026-12-10T20:54:23.622Z",
-    "updatedAt": "2026-12-10T20:54:23.622Z",
-    "statusChangedAt": "2026-12-10T20:54:23.622Z"
+    "updatedAt": "2026-12-11T12:44:28.480Z",
+    "statusChangedAt": "2026-12-11T12:44:28.480Z"
   },
   {
     "id": "a5e04d46-6b9c-4502-a55b-3bae952f039b",
