@@ -1,65 +1,412 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-skin="brutalist">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Flatbase — shared apartment tracker</title>
+  <title>Flatbase — Bratislava Apartment Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: {
-      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-      boxShadow: { soft: '0 12px 40px rgba(15, 23, 42, .07)' }
-    }}}
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            serif: ['Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif']
+          }
+        }
+      }
+    };
   </script>
   <style>
-    :root { color-scheme: light; }
-    html.dark { color-scheme: dark; }
-    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
-    .glass { backdrop-filter: blur(14px); }
+    :root {
+      --bg: #eceae2;
+      --bg-pattern: linear-gradient(to right, rgba(11,13,16,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,13,16,.06) 1px, transparent 1px);
+      --bg-size: 24px 24px;
+      --surface: #ffffff;
+      --surface-alt: #f4f3ee;
+      --text: #0b0d10;
+      --muted: #525866;
+      --border: #0b0d10;
+      --border-w: 2px;
+      --radius: 0px;
+      --shadow: 4px 4px 0px #0b0d10;
+      --btn-shadow: 3px 3px 0px #0b0d10;
+      --accent: #a3e635;
+      --accent-text: #0b0d10;
+      --danger: #ef4444;
+      --live: #10b981;
+      --font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --heading-transform: uppercase;
+    }
+
+    /* =========================================================================
+       01. BRUTALIST TERMINAL (DEFAULT)
+       ========================================================================= */
+    html[data-skin="brutalist"] {
+      --bg: #eceae2;
+      --bg-pattern: linear-gradient(to right, rgba(11,13,16,.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,13,16,.06) 1px, transparent 1px);
+      --bg-size: 24px 24px;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f0;
+      --text: #0b0d10;
+      --muted: #4b5563;
+      --border: #0b0d10;
+      --border-w: 2px;
+      --radius: 0px;
+      --shadow: 4px 4px 0px #0b0d10;
+      --btn-shadow: 3px 3px 0px #0b0d10;
+      --accent: #a3e635;
+      --accent-text: #0b0d10;
+      --font: "JetBrains Mono", ui-monospace, monospace;
+      --heading-transform: uppercase;
+    }
+    html.dark[data-skin="brutalist"] {
+      --bg: #090b0f;
+      --bg-pattern: linear-gradient(to right, rgba(163,230,53,.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(163,230,53,.05) 1px, transparent 1px);
+      --surface: #111613;
+      --surface-alt: #18201b;
+      --text: #e6f1e8;
+      --muted: #94a399;
+      --border: #3c4740;
+      --shadow: 4px 4px 0px #000000;
+      --btn-shadow: 3px 3px 0px #000000;
+    }
+
+    /* =========================================================================
+       02. S.T.A.L.K.E.R. PDA (КПК ЗОНИ)
+       ========================================================================= */
+    html[data-skin="stalker"] {
+      --bg: #0d0f0b;
+      --bg-pattern: radial-gradient(circle at 50% 20%, #1e2318 0%, #090a07 100%);
+      --bg-size: 100% 100%;
+      --surface: #171b13;
+      --surface-alt: #21261b;
+      --text: #e2d5ae;
+      --muted: #968e6e;
+      --border: #595338;
+      --border-w: 1px;
+      --radius: 3px;
+      --shadow: inset 0 0 28px rgba(0,0,0,.75);
+      --btn-shadow: 0 2px 0 #070806;
+      --accent: #e09f24;
+      --accent-text: #12140e;
+      --live: #84cc16;
+      --font: "JetBrains Mono", ui-monospace, monospace;
+      --heading-transform: uppercase;
+      cursor: crosshair;
+    }
+    html[data-skin="stalker"] main {
+      border: 10px solid #2b2f26;
+      border-radius: 18px;
+      box-shadow: 0 0 0 2px #474d3f, 0 24px 60px rgba(0,0,0,.9), inset 0 0 40px rgba(0,0,0,.85);
+      background: #13160f;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    html[data-skin="stalker"] main::before {
+      content: "PDA-3000 // CHORNOBYL-BRATISLAVA OS v2.14 · BAT: 87% · RAD: 0.11 µSv/h";
+      display: block;
+      background: #23271e;
+      border-bottom: 1px solid #4e4a35;
+      color: #a39b78;
+      font-size: 10px;
+      letter-spacing: .12em;
+      padding: 6px 12px;
+      margin: -24px -16px 18px -16px;
+    }
+    @media (min-width: 640px) {
+      html[data-skin="stalker"] main::before { margin: -24px -24px 18px -24px; }
+    }
+    @media (min-width: 1024px) {
+      html[data-skin="stalker"] main::before { margin: -24px -32px 18px -32px; }
+      html[data-skin="stalker"] .pda-shell {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      html[data-skin="stalker"] .pda-shell nav {
+        flex-direction: column;
+        position: sticky;
+        top: 16px;
+      }
+      html[data-skin="stalker"] .pda-shell nav button {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+    html[data-skin="stalker"] body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+      z-index: 9998;
+    }
+
+    /* =========================================================================
+       03. SKILL4LTU.EU INDEX (WoT GARAGE / MoE RATINGS)
+       ========================================================================= */
+    html[data-skin="skill4ltu"] {
+      --bg: #14171c;
+      --bg-pattern: radial-gradient(circle at 80% 0%, rgba(168,85,247,.12), transparent 45%), radial-gradient(circle at 10% 10%, rgba(34,197,94,.08), transparent 40%);
+      --bg-size: 100% 100%;
+      --surface: #1d222a;
+      --surface-alt: #262d37;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #333c4a;
+      --border-w: 1px;
+      --radius: 8px;
+      --shadow: 0 6px 20px rgba(0,0,0,.45);
+      --btn-shadow: 0 2px 6px rgba(0,0,0,.4);
+      --accent: #a855f7;
+      --accent-text: #ffffff;
+      --live: #22c55e;
+      --font: Inter, system-ui, sans-serif;
+      --heading-transform: uppercase;
+      cursor: crosshair;
+    }
+    html[data-skin="skill4ltu"] [data-stars="0"] { background: #334155 !important; color: #cbd5e1 !important; border-color: #475569 !important; }
+    html[data-skin="skill4ltu"] [data-stars="1"] { background: #dc2626 !important; color: #fff !important; border-color: #f87171 !important; }
+    html[data-skin="skill4ltu"] [data-stars="2"] { background: #ea580c !important; color: #fff !important; border-color: #fb923c !important; }
+    html[data-skin="skill4ltu"] [data-stars="3"] { background: #16a34a !important; color: #fff !important; border-color: #4ade80 !important; }
+    html[data-skin="skill4ltu"] [data-stars="4"] { background: #0284c7 !important; color: #fff !important; border-color: #38bdf8 !important; }
+    html[data-skin="skill4ltu"] [data-stars="5"] { background: #9333ea !important; color: #fff !important; border-color: #e879f9 !important; box-shadow: 0 0 12px rgba(168,85,247,.6); }
+    html[data-skin="skill4ltu"] #apartmentList {
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    }
+
+    /* =========================================================================
+       04. RAUNO FREIBERG / LINEAR (ULTRA-DENSE SINGLE-ROW LIST)
+       ========================================================================= */
+    html[data-skin="linear"] {
+      --bg: #09090b;
+      --bg-pattern: none;
+      --surface: #111114;
+      --surface-alt: #18181c;
+      --text: #fafafa;
+      --muted: #71717a;
+      --border: #27272a;
+      --border-w: 1px;
+      --radius: 8px;
+      --shadow: none;
+      --btn-shadow: none;
+      --accent: #fafafa;
+      --accent-text: #09090b;
+      --font: Inter, system-ui, sans-serif;
+      --heading-transform: none;
+    }
+    html[data-skin="linear"] #apartmentList {
+      display: flex !important;
+      flex-direction: column;
+      gap: 6px;
+    }
+    html[data-skin="linear"] #apartmentList article {
+      padding: 12px 16px;
+      border-radius: 6px;
+      transition: background-color .15s, border-color .15s;
+    }
+    html[data-skin="linear"] #apartmentList article:hover {
+      background-color: #18181d;
+      border-color: #52525b;
+    }
+
+    /* =========================================================================
+       05. CYBERPUNK NETWATCH (CHAMFERED CORNERS + NEON HUD)
+       ========================================================================= */
+    html[data-skin="cyberpunk"] {
+      --bg: #05040d;
+      --bg-pattern: radial-gradient(circle at 20% 20%, rgba(244,63,94,.16), transparent 45%), radial-gradient(circle at 80% 80%, rgba(6,182,212,.18), transparent 45%);
+      --bg-size: 100% 100%;
+      --surface: #0e0b22;
+      --surface-alt: #161133;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #06b6d4;
+      --border-w: 1px;
+      --radius: 0px;
+      --shadow: 0 0 24px rgba(6,182,212,.18);
+      --btn-shadow: 0 0 12px rgba(244,63,94,.4);
+      --accent: #f43f5e;
+      --accent-text: #ffffff;
+      --live: #22d3ee;
+      --font: "JetBrains Mono", ui-monospace, monospace;
+      --heading-transform: uppercase;
+    }
+    html[data-skin="cyberpunk"] #apartmentList article {
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      border-left: 3px solid #f43f5e;
+    }
+
+    /* =========================================================================
+       06. ARCHITECTURAL BLUEPRINT (CAD / ЦІАНОТИПІЯ)
+       ========================================================================= */
+    html[data-skin="blueprint"] {
+      --bg: #0a2540;
+      --bg-pattern:
+        linear-gradient(to right, rgba(125,211,252,.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125,211,252,.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(125,211,252,.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125,211,252,.05) 1px, transparent 1px);
+      --bg-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      --surface: rgba(11, 42, 74, 0.85);
+      --surface-alt: rgba(16, 56, 97, 0.9);
+      --text: #e0f2fe;
+      --muted: #7dd3fc;
+      --border: #7dd3fc;
+      --border-w: 1px;
+      --radius: 0px;
+      --shadow: none;
+      --btn-shadow: none;
+      --accent: #fde047;
+      --accent-text: #0a2540;
+      --font: "JetBrains Mono", ui-monospace, monospace;
+      --heading-transform: uppercase;
+      cursor: crosshair;
+    }
+
+    /* Кастомний інтерактивний курсор-трекер */
+    #customCursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width .15s ease, height .15s ease, background-color .15s ease, border-color .15s ease;
+      display: none;
+    }
+    @media (pointer: fine) {
+      html[data-skin="blueprint"] #customCursor {
+        display: block;
+        width: 34px;
+        height: 34px;
+        border: 1px dashed #fde047;
+        border-radius: 9999px;
+      }
+      html[data-skin="cyberpunk"] #customCursor {
+        display: block;
+        width: 26px;
+        height: 26px;
+        border: 1.5px solid #22d3ee;
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+      html[data-skin="cyberpunk"] #customCursor.is-hover {
+        width: 38px;
+        height: 38px;
+        border-color: #f43f5e;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-size);
+      color: var(--text);
+      transition: background-color .2s, color .2s;
+    }
+
+    .themed-box {
+      background-color: var(--surface);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      color: var(--text);
+    }
+
+    .themed-subbox {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .themed-btn {
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--btn-shadow);
+      transition: transform .1s ease, filter .15s ease, box-shadow .1s ease;
+    }
+    .themed-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .themed-btn:active { transform: translateY(1px); }
+
+    .themed-accent {
+      background-color: var(--accent) !important;
+      color: var(--accent-text) !important;
+      border-color: var(--border) !important;
+    }
+
+    .themed-input {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .themed-muted { color: var(--muted); }
+    .themed-heading { text-transform: var(--heading-transform); }
+
     input, textarea, select { outline: none; }
-    .focus-ring:focus { box-shadow: 0 0 0 3px rgba(99,102,241,.18); border-color: #818cf8; }
-    .status-dot { width: 7px; height: 7px; border-radius: 999px; display:inline-block; }
-    /* flatbase_new_card_scroll_bounce_v5 */
-    @keyframes newApartmentBounce {
-      0% { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
-      20% { transform: translateY(-10px) scale(1.015); box-shadow: 0 18px 38px rgba(99, 102, 241, 0.28), 0 0 0 3px rgba(99, 102, 241, 0.55); }
-      42% { transform: translateY(2px) scale(0.995); box-shadow: 0 10px 26px rgba(99, 102, 241, 0.22), 0 0 0 3px rgba(99, 102, 241, 0.45); }
-      62% { transform: translateY(-5px) scale(1.008); box-shadow: 0 14px 30px rgba(99, 102, 241, 0.18), 0 0 0 2px rgba(99, 102, 241, 0.35); }
-      82% { transform: translateY(0) scale(1); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1), 0 0 0 1px rgba(99, 102, 241, 0.2); }
-      100% { transform: translateY(0) scale(1); box-shadow: 0 12px 40px rgba(15, 23, 42, .07); }
+    .focus-ring:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
     }
-    .new-apartment-highlight {
-      animation: newApartmentBounce 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
-      border-color: #6366f1 !important;
-    }
-    /* flatbase_viewing_live_states_overdue_v1 */
-    @keyframes viewingPulseGlow {
-      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 12px 32px rgba(16, 185, 129, 0.16), 0 0 0 2px rgba(16, 185, 129, 0.45); }
-      50% { transform: translateY(-4px) scale(1.01); box-shadow: 0 18px 42px rgba(16, 185, 129, 0.3), 0 0 0 4px rgba(16, 185, 129, 0.75); }
-    }
-    .viewing-live-card {
-      animation: viewingPulseGlow 1.5s ease-in-out infinite;
-      border-color: #10b981 !important;
-    }
-    .viewing-live-badge {
-      animation: viewingPulseGlow 1.5s ease-in-out infinite;
-    }
-    .viewing-past-card {
-      border-color: #ef4444 !important;
-      box-shadow: 0 12px 32px rgba(239, 68, 68, 0.16), 0 0 0 2px rgba(239, 68, 68, 0.4) !important;
-    }
+
     .calendar-toolbar { align-items: stretch; }
-    .calendar-segment { min-height: 48px; align-items: stretch; flex-wrap: nowrap; }
-    .calendar-segment > button { min-height: 40px; white-space: nowrap; }
+    .calendar-segment { min-height: 44px; align-items: stretch; flex-wrap: nowrap; }
+    .calendar-segment > button { min-height: 38px; white-space: nowrap; }
+
     @media (max-width: 640px) {
       .calendar-toolbar { width: 100%; flex-direction: column; }
       .calendar-segment { width: 100%; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-wrap: nowrap; }
       .calendar-segment > button { width: 100%; padding-left: 6px; padding-right: 6px; }
     }
-    @media print { .no-print { display:none!important } body { background:white!important } .print-card { break-inside: avoid } }
 
-    /* Надійна поведінка модалок: скролиться весь вміст, а не сторінка позаду. */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-card { break-inside: avoid; box-shadow: none !important; }
+    }
+
+    @keyframes newApartmentBounce {
+      0% { transform: translateY(0) scale(1); }
+      20% { transform: translateY(-12px) scale(1.015); box-shadow: 0 16px 34px color-mix(in srgb, var(--accent) 55%, transparent); }
+      42% { transform: translateY(2px) scale(0.995); }
+      62% { transform: translateY(-6px) scale(1.008); }
+      82% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .new-apartment-highlight {
+      animation: newApartmentBounce 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1;
+      border-color: var(--accent) !important;
+    }
+
+    @keyframes viewingPulseGlow {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 0 2px var(--live), 0 8px 22px color-mix(in srgb, var(--live) 30%, transparent);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.01);
+        box-shadow: 0 0 0 4px var(--live), 0 14px 30px color-mix(in srgb, var(--live) 50%, transparent);
+      }
+    }
+    .viewing-live-card {
+      animation: viewingPulseGlow 1.4s ease-in-out infinite;
+      border-color: var(--live) !important;
+    }
+    .viewing-live-badge {
+      animation: viewingPulseGlow 1.4s ease-in-out infinite;
+    }
+    .viewing-past-card {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 2px var(--danger), 0 10px 24px rgba(239, 68, 68, 0.28) !important;
+    }
+
     #modal, #githubModal {
       align-items: flex-start !important;
       justify-content: center !important;
@@ -70,12 +417,12 @@
       padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
     }
     #modal > div, #githubModal > div {
-      width: min(100%, 720px);
+      width: min(100%, 740px);
       max-height: none;
       margin: 0 auto;
       flex: 0 0 auto;
     }
-    #githubModal > div { max-width: 600px; }
+    #githubModal > div { max-width: 620px; }
     #modal label, #githubModal label { min-width: 0; }
     #modal input, #modal select, #modal textarea,
     #githubModal input, #githubModal select {
@@ -94,25 +441,25 @@
       line-height: 1.25;
     }
     button { white-space: normal; }
-    /* Усі елементи форм не можуть розширювати батьківський контейнер. */
     input, select, textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
     input:not([type="checkbox"]):not([type="radio"]), select, textarea { width: 100%; }
     main, header, header > *, header .no-print, nav, nav > *, label { min-width: 0; }
     header .no-print { align-items: stretch; }
-    header .no-print > * { min-height: 44px; }
+    header .no-print > * { min-height: 42px; }
     header .no-print button, header .no-print label { flex: 1 1 auto; }
+
     @media (max-width: 640px) {
       main { padding-left: 12px !important; padding-right: 12px !important; }
       header { align-items: stretch !important; flex-direction: column !important; }
       header .no-print { display: flex !important; flex-direction: column !important; width: 100%; gap: 8px !important; }
       header .no-print > *, header .no-print button, header .no-print label {
-        width: 100% !important; max-width: 100% !important; flex: 1 1 auto; min-height: 46px;
+        width: 100% !important; max-width: 100% !important; flex: 1 1 auto; min-height: 44px;
       }
       nav { display: flex !important; flex-direction: column !important; width: 100%; }
-      nav button { width: 100% !important; min-height: 46px; }
+      nav button { width: 100% !important; min-height: 44px; }
       #modal, #githubModal { padding: 10px !important; }
       #modal > div, #githubModal > div {
-        width: 100%; max-width: 100%; min-width: 0; border-radius: 20px; padding: 16px;
+        width: 100%; max-width: 100%; min-width: 0; padding: 16px;
       }
       #modal form, #modal form > *, #githubModal > * { min-width: 0; max-width: 100%; }
       #modal input, #modal select, #modal textarea,
@@ -122,261 +469,379 @@
       #githubModal .gh-actions button { width: 100% !important; max-width: 100%; }
       .grid { min-width: 0; }
     }
-
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#0b1020] dark:text-slate-100">
-  <div class="pointer-events-none fixed inset-0 overflow-hidden no-print">
-    <div class="absolute -top-40 right-[-5rem] h-96 w-96 rounded-full bg-indigo-200/40 blur-3xl dark:bg-indigo-500/10"></div>
-    <div class="absolute top-[28rem] -left-40 h-80 w-80 rounded-full bg-cyan-100/50 blur-3xl dark:bg-cyan-500/5"></div>
-  </div>
+<body class="min-h-screen">
+  <div id="customCursor" aria-hidden="true"></div>
 
-  <main class="relative mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+  <main class="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="themed-box mb-6 flex flex-wrap items-center justify-between gap-4 p-4">
+      <div class="flex items-center gap-3.5">
+        <div class="themed-accent grid h-12 w-12 shrink-0 place-items-center border-2 text-lg font-black">
+          FB
         </div>
         <div>
-          <div class="text-xl font-bold tracking-tight">Flatbase</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Спільна база пошуку житла</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="themed-heading text-xl font-black tracking-tight">Flatbase // Bratislava</span>
+          </div>
+          <div class="themed-muted mt-0.5 text-xs">Спільна база пошуку та оглядок житла</div>
         </div>
       </div>
-      <div class="flex items-center gap-2 no-print">
-        <button id="whatsappModeBtn" type="button" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">WhatsApp: ВИМКНЕНО</button>
-        <button id="publishBtn" class="hidden rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" type="button">Опублікувати</button>
-        <button id="githubBtn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">GitHub: <span id="syncLabel">не підключено</span></button>
-        <button id="themeBtn" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-600 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" title="Перемкнути тему">
-          <span id="themeIcon">☾</span><span class="ml-2">Тема</span>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="whatsappModeBtn" type="button" class="themed-btn themed-subbox px-3 py-2 text-xs font-bold uppercase">WA: OFF</button>
+        <button id="publishBtn" class="themed-btn themed-accent hidden px-4 py-2 text-xs font-black uppercase" type="button">Опублікувати</button>
+        <button id="githubBtn" class="themed-btn themed-subbox px-3 py-2 text-xs font-bold uppercase">GH: <span id="syncLabel">не підключено</span></button>
+        <button id="themeBtn" class="themed-btn themed-subbox px-3 py-2 text-xs font-bold uppercase" title="Світла / темна підложка">
+          <span id="themeIcon">☾</span><span class="ml-1.5">Тема</span>
         </button>
-        <button id="exportBtn" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Експорт JSON</button>
-        <label class="cursor-pointer rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+
+        <!-- Схований вибір стилів (кнопка + компактне поповер-меню) -->
+        <div class="relative" id="skinMenuWrap">
+          <button id="skinMenuBtn" type="button" class="themed-btn themed-subbox px-3 py-2 text-xs font-bold uppercase" aria-expanded="false" aria-haspopup="true">
+            Стиль ▾
+          </button>
+          <div id="skinMenuPopover" class="themed-box absolute right-0 top-full z-40 mt-2 hidden w-64 p-2">
+            <div class="themed-muted border-b border-current/15 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider">Обери вигляд (01–06)</div>
+            <div id="skinOptions" class="mt-1.5 flex flex-col gap-1">
+              <button type="button" data-skin-choice="brutalist" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">01 · Brutalist Terminal</button>
+              <button type="button" data-skin-choice="stalker" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">02 · S.T.A.L.K.E.R. PDA (КПК)</button>
+              <button type="button" data-skin-choice="skill4ltu" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">03 · Skill4ltu Index (WoT)</button>
+              <button type="button" data-skin-choice="linear" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">04 · Rauno / Linear Rows</button>
+              <button type="button" data-skin-choice="cyberpunk" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">05 · Cyberpunk Netwatch HUD</button>
+              <button type="button" data-skin-choice="blueprint" class="themed-subbox w-full justify-start px-2.5 py-2 text-left text-xs font-bold">06 · Architectural Blueprint</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="exportBtn" class="themed-btn themed-subbox px-3 py-2 text-xs font-bold uppercase">Експорт</button>
+        <label class="themed-btn themed-subbox cursor-pointer px-3 py-2 text-xs font-bold uppercase">
           Імпорт <input id="importFile" type="file" accept=".json,application/json" class="hidden">
         </label>
       </div>
     </header>
 
-    <nav class="mb-6 flex gap-2 rounded-2xl border border-slate-200/80 bg-white/75 p-1.5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 no-print">
-      <button id="apartmentsTab" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white">⌂ Квартири</button>
-      <button id="calendarTab" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">▦ Календар оглядок</button>
-    </nav>
-
-    <div id="apartmentsView">
-    <section class="mb-6 grid gap-4 sm:grid-cols-3">
-      <div class="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/80">
-        <div class="text-sm text-slate-500 dark:text-slate-400">Усього квартир</div>
-        <div id="statTotal" class="mt-2 text-3xl font-semibold tracking-tight">0</div>
-        <div class="mt-1 text-xs text-slate-400">У твоїй локальній базі</div>
+    <section class="mb-6 grid gap-4 sm:grid-cols-3" id="statsDeck">
+      <div class="themed-box p-4">
+        <div class="themed-muted text-[11px] font-bold uppercase tracking-wider">Усього квартир</div>
+        <div id="statTotal" class="mt-2 text-3xl font-black tracking-tight">0</div>
+        <div class="themed-muted mt-1 text-[11px]">У локальній + спільній базі</div>
       </div>
-      <div class="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/80">
-        <div class="text-sm text-slate-500 dark:text-slate-400">Активні варіанти</div>
-        <div id="statActive" class="mt-2 text-3xl font-semibold tracking-tight">0</div>
-        <div class="mt-1 text-xs text-slate-400">Ще не закриті відмовою чи орендою</div>
+      <div class="themed-box p-4">
+        <div class="themed-muted text-[11px] font-bold uppercase tracking-wider">Активні варіанти</div>
+        <div id="statActive" class="mt-2 text-3xl font-black tracking-tight">0</div>
+        <div class="themed-muted mt-1 text-[11px]">Без орендованих і відмов</div>
       </div>
-      <div class="rounded-2xl border border-slate-200/80 bg-white/85 p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/80">
-        <div class="text-sm text-slate-500 dark:text-slate-400">Середня ціна</div>
-        <div id="statPrice" class="mt-2 text-3xl font-semibold tracking-tight">—</div>
-        <div class="mt-1 text-xs text-slate-400">EUR / місяць</div>
+      <div class="themed-box p-4">
+        <div class="themed-muted text-[11px] font-bold uppercase tracking-wider">Середня ціна</div>
+        <div id="statPrice" class="mt-2 text-3xl font-black tracking-tight">—</div>
+        <div class="themed-muted mt-1 text-[11px]">EUR / місяць</div>
       </div>
     </section>
 
-    <section class="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="pda-shell">
+      <nav class="themed-box mb-6 flex gap-2 p-2 no-print">
+        <button id="apartmentsTab" class="themed-btn themed-accent px-4 py-2.5 text-xs font-black uppercase">⌂ Квартири</button>
+        <button id="calendarTab" class="themed-btn themed-subbox px-4 py-2.5 text-xs font-bold uppercase">▦ Календар оглядок</button>
+      </nav>
+
       <div>
-        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Квартири</h1>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Зберігай посилання, контакти й перебіг спілкування з власниками.</p>
-      </div>
-      <button id="addBtn" class="no-print inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500">
-        <span class="text-lg leading-none">＋</span> Додати квартиру
-      </button>
-    </section>
+        <div id="apartmentsView">
+          <section class="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h1 class="themed-heading text-2xl font-black tracking-tight sm:text-3xl">Квартири</h1>
+              <p class="themed-muted mt-1 text-xs">Посилання, контакти, оглядки та перебіг спілкування з власниками.</p>
+            </div>
+            <button id="addBtn" class="themed-btn themed-accent no-print inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-black uppercase">
+              <span class="text-base leading-none">＋</span> Додати квартиру
+            </button>
+          </section>
 
-    <!-- flatbase_portals_filtered_v3 -->
-    <section class="mb-4 rounded-2xl border border-slate-200/80 bg-white/85 p-3.5 shadow-soft dark:border-slate-800 dark:bg-slate-900/80 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Пошук оголошень (Братислава · гарсонка / 1–2 кімн. · до 850 € · нові)</div>
-        <div class="flex flex-wrap items-center gap-2">
-          <a href="https://www.nehnutelnosti.sk/vysledky/bratislava/prenajom?categories=300000&amp;categories=11&amp;categories=12&amp;priceTo=850&amp;order=NEWEST" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">Nehnuteľnosti.sk ↗</a>
-          <a href="https://reality.bazos.sk/prenajmu/byt/?hledat=&amp;rubriky=reality&amp;hlokalita=81101&amp;humkreis=15&amp;cenaod=&amp;cenado=850&amp;Submit=H%C4%BEada%C5%A5&amp;kitx=ano" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Bazoš.sk ↗</a>
-          <a href="https://www.reality.sk/byty/prenajom/bratislava/?price_to=850" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Reality.sk ↗</a>
-          <a href="https://www.topreality.sk/vyhladavanie-nehnutelnosti.html?form=3&amp;type%5B%5D=101&amp;type%5B%5D=102&amp;type%5B%5D=103&amp;obec=1000000&amp;searchType=string&amp;distance=&amp;q=&amp;cena_od=&amp;cena_do=850&amp;vymera_od=0&amp;vymera_do=0&amp;n_search=search&amp;page=estate&amp;gpsPolygon=" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">TopReality.sk ↗</a>
+          <section class="themed-box mb-4 p-3.5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="themed-muted text-[11px] font-black uppercase tracking-wider">Портали (Братислава · гарсонка / 1–2 кімн. · до 850 € · нові)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="https://www.nehnutelnosti.sk/vysledky/bratislava/prenajom?categories=300000&amp;categories=11&amp;categories=12&amp;priceTo=850&amp;order=NEWEST" target="_blank" rel="noopener noreferrer" class="themed-btn themed-accent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase">Nehnuteľnosti.sk ↗</a>
+                <a href="https://reality.bazos.sk/prenajmu/byt/?hledat=&amp;rubriky=reality&amp;hlokalita=81101&amp;humkreis=15&amp;cenaod=&amp;cenado=850&amp;Submit=H%C4%BEada%C5%A5&amp;kitx=ano" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Bazoš.sk ↗</a>
+                <a href="https://www.reality.sk/byty/prenajom/bratislava/?price_to=850" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Reality.sk ↗</a>
+                <a href="https://www.topreality.sk/vyhladavanie-nehnutelnosti.html?form=3&amp;type%5B%5D=101&amp;type%5B%5D=102&amp;type%5B%5D=103&amp;obec=1000000&amp;searchType=string&amp;distance=&amp;q=&amp;cena_od=&amp;cena_do=850&amp;vymera_od=0&amp;vymera_do=0&amp;n_search=search&amp;page=estate&amp;gpsPolygon=" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">TopReality.sk ↗</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="themed-box mb-5 p-3 no-print">
+            <div class="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(170px,220px)_minmax(170px,200px)_190px]">
+              <div class="relative">
+                <input id="searchInput" class="themed-input focus-ring w-full px-3 py-2.5 text-xs" placeholder="Пошук за адресою, телефоном, примітками...">
+              </div>
+              <select id="districtFilter" class="themed-input focus-ring px-3 py-2.5 text-xs" title="Фільтр за районом Братислави">
+                <option value="">Усі райони</option>
+              </select>
+              <select id="statusFilter" class="themed-input focus-ring px-3 py-2.5 text-xs">
+                <option value="">Усі статуси</option>
+              </select>
+              <select id="sortSelect" class="themed-input focus-ring px-3 py-2.5 text-xs">
+                <option value="status" selected>За статусом (пріоритет)</option>
+                <option value="priorityDesc">Пріоритет: 5 → 0 зірок</option>
+                <option value="priorityAsc">Пріоритет: 0 → 5 зірок</option>
+                <option value="newest">Спочатку нові</option>
+                <option value="priceAsc">Ціна: від дешевших</option>
+                <option value="priceDesc">Ціна: від дорожчих</option>
+                <option value="areaDesc">Площа: найбільша</option>
+              </select>
+            </div>
+          </section>
+
+          <div id="listMeta" class="themed-muted mb-3 text-xs font-bold uppercase tracking-wider"></div>
+          <section id="apartmentList" class="grid gap-4 lg:grid-cols-2"></section>
+          <section id="emptyState" class="themed-box hidden px-6 py-16 text-center">
+            <div class="themed-accent mx-auto mb-3 grid h-12 w-12 place-items-center border-2 text-base font-black">⌂</div>
+            <h3 class="text-sm font-black uppercase">Поки тут порожньо</h3>
+            <p class="themed-muted mt-1 text-xs">Додай першу квартиру або зміни фільтри пошуку.</p>
+            <button id="emptyAddBtn" class="themed-btn themed-accent mt-4 px-4 py-2 text-xs font-black uppercase">Додати квартиру</button>
+          </section>
         </div>
-      </div>
-    </section>
 
-    <section class="mb-5 rounded-2xl border border-slate-200/80 bg-white/85 p-3 shadow-soft dark:border-slate-800 dark:bg-slate-900/80 no-print">
-      <div class="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(170px,220px)_minmax(170px,200px)_180px]">
-        <div class="relative">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input id="searchInput" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="Пошук за адресою, телефоном, примітками...">
-        </div>
-        <select id="districtFilter" class="focus-ring rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800" title="Фільтр за районом Братислави">
-          <option value="">Усі райони</option>
-        </select>
-        <select id="statusFilter" class="focus-ring rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
-          <option value="">Усі статуси</option>
-        </select>
-        <select id="sortSelect" class="focus-ring rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
-          <option value="status" selected>За статусом (пріоритет)</option>
-          <option value="priorityDesc">Пріоритет: 5 → 0 зірок</option>
-          <option value="priorityAsc">Пріоритет: 0 → 5 зірок</option>
-          <option value="newest">Спочатку нові</option>
-          <option value="priceAsc">Ціна: від дешевших</option>
-          <option value="priceDesc">Ціна: від дорожчих</option>
-          <option value="areaDesc">Площа: найбільша</option>
-        </select>
-      </div>
-    </section>
+        <section id="calendarView" class="hidden">
+          <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="themed-heading text-2xl font-black tracking-tight sm:text-3xl">Календар оглядок</h1>
+              <p class="themed-muted mt-1 text-xs">Місяць, тиждень або день. Весь час: дорога туди → 30 хв огляду → дорога назад.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print calendar-toolbar">
+              <div class="themed-box flex p-1 calendar-segment">
+                <button data-calendar-mode="month" class="calendar-mode px-3 py-2 text-xs font-bold uppercase">Місяць</button>
+                <button data-calendar-mode="week" class="calendar-mode px-3 py-2 text-xs font-bold uppercase">Тиждень</button>
+                <button data-calendar-mode="day" class="calendar-mode px-3 py-2 text-xs font-bold uppercase">День</button>
+              </div>
+              <div class="themed-box flex p-1 calendar-segment">
+                <button id="prevMonth" class="px-3 py-2 text-xs font-black uppercase" aria-label="Попередній період">←</button>
+                <button id="todayMonth" class="px-3 py-2 text-xs font-black uppercase">Сьогодні</button>
+                <button id="nextMonth" class="px-3 py-2 text-xs font-black uppercase" aria-label="Наступний період">→</button>
+              </div>
+            </div>
+          </div>
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="calendarMonthLabel" class="text-lg font-black uppercase"></h2>
+            <div class="themed-muted text-xs font-bold uppercase">Тривалість огляду завжди 30 хв</div>
+          </div>
+          <div id="calendarGrid" class="themed-box overflow-hidden"></div>
+          <div class="mt-6">
+            <h3 class="mb-3 text-sm font-black uppercase">Оглядки в цьому періоді</h3>
+            <div id="calendarAgenda" class="grid gap-3"></div>
+          </div>
+          <div id="calendarEmpty" class="themed-box themed-muted hidden p-8 text-center text-xs">На цей період оглядок ще не заплановано.</div>
+        </section>
 
-    <div id="listMeta" class="mb-3 text-xs font-medium uppercase tracking-wider text-slate-400"></div>
-    <section id="apartmentList" class="grid gap-4 lg:grid-cols-2"></section>
-    <section id="emptyState" class="hidden rounded-3xl border border-dashed border-slate-300 bg-white/60 px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900/40">
-      <div class="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-500/10">⌂</div>
-      <h3 class="font-semibold">Поки тут порожньо</h3>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Додай першу квартиру або зміни фільтри пошуку.</p>
-      <button id="emptyAddBtn" class="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Додати квартиру</button>
-    </section>
+        <footer class="themed-box themed-muted mt-10 py-4 px-4 text-center text-[11px] font-bold uppercase">
+          Спільна база зберігається у GitHub · Локальний кеш · Регулярно експортуй JSON
+        </footer>
+      </div>
     </div>
-
-    <section id="calendarView" class="hidden">
-      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Календар оглядок</h1><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Місяць, тиждень або день. Показуємо весь час: дорога туди → 30 хв огляду → дорога назад.</p></div>
-        <div class="flex flex-wrap items-center gap-2 no-print calendar-toolbar">
-          <div class="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-800 calendar-segment">
-            <button data-calendar-mode="month" class="calendar-mode rounded-lg px-3 py-2 text-sm font-semibold">Місяць</button>
-            <button data-calendar-mode="week" class="calendar-mode rounded-lg px-3 py-2 text-sm font-semibold">Тиждень</button>
-            <button data-calendar-mode="day" class="calendar-mode rounded-lg px-3 py-2 text-sm font-semibold">День</button>
-          </div>
-          <div class="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-800 calendar-segment">
-            <button id="prevMonth" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Попередній період">←</button>
-            <button id="todayMonth" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">Сьогодні</button>
-            <button id="nextMonth" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Наступний період">→</button>
-          </div>
-        </div>
-      </div>
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 id="calendarMonthLabel" class="text-xl font-bold"></h2><div class="text-xs text-slate-400">Тривалість огляду завжди 30 хв</div></div>
-      <div id="calendarGrid" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900"></div>
-      <div class="mt-6"><h3 class="mb-3 text-lg font-bold">Оглядки в цьому періоді</h3><div id="calendarAgenda" class="grid gap-3"></div></div>
-      <div id="calendarEmpty" class="hidden rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">На цей період оглядок ще не заплановано. Додай дату й час у картці квартири.</div>
-    </section>
-
-    <footer class="mt-10 border-t border-slate-200/70 py-5 text-center text-xs text-slate-400 dark:border-slate-800">
-      Спільна база зберігається у GitHub. Локальна копія використовується як кеш; регулярно експортуй JSON як резервну копію.
-    </footer>
   </main>
 
-  <div id="modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm no-print">
-    <div class="my-8 w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
-      <div class="mb-5 flex items-start justify-between gap-4">
-        <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Картка об'єкта</div><h2 id="modalTitle" class="mt-1 text-xl font-bold">Нова квартира</h2></div>
-        <button id="closeModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
+  <div id="modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/75 p-4 no-print">
+    <div class="themed-box my-8 w-full max-w-2xl p-5 sm:p-7">
+      <div class="mb-5 flex items-start justify-between gap-4 border-b border-current/20 pb-4">
+        <div>
+          <div class="themed-muted text-[11px] font-black uppercase tracking-widest">Картка об'єкта</div>
+          <h2 id="modalTitle" class="themed-heading mt-1 text-xl font-black">Нова квартира</h2>
+        </div>
+        <button id="closeModal" class="themed-btn themed-subbox px-3 py-1 text-lg font-black">×</button>
       </div>
       <form id="apartmentForm" class="grid gap-4 sm:grid-cols-2">
         <input type="hidden" id="editId">
-        <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Посилання на оголошення *</span><input id="url" type="url" required placeholder="https://..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Адреса / район *</span><input id="address" required placeholder="Наприклад, Šancová" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Площа, м² *</span><input id="area" type="number" min="0" step="0.1" required placeholder="34" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Ціна, € / місяць *</span><input id="price" type="number" min="0" step="1" required placeholder="750" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Телефон власника / агента</span><input id="phone" type="tel" placeholder="+421..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <div id="duplicateWarning" class="hidden sm:col-span-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+        <label class="sm:col-span-2">
+          <span class="mb-1.5 block text-xs font-bold uppercase">Посилання на оголошення *</span>
+          <input id="url" type="url" required placeholder="https://..." class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Адреса / район *</span>
+          <input id="address" required placeholder="Šancová або Bratislava - Dúbravka" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Площа, м² *</span>
+          <input id="area" type="number" min="0" step="0.1" required placeholder="34" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Ціна, € / місяць *</span>
+          <input id="price" type="number" min="0" step="1" required placeholder="750" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Телефон власника / агента</span>
+          <input id="phone" type="tel" placeholder="+421..." class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+
+        <div id="duplicateWarning" class="hidden sm:col-span-2 border-2 border-amber-500 bg-amber-500/15 p-3.5 text-xs">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div class="font-semibold text-amber-900 dark:text-amber-200">⚠ Схоже, такий варіант уже є в базі</div>
+              <div class="font-black uppercase text-amber-500">⚠ Схоже, такий варіант уже є в базі</div>
               <div id="duplicateWarningText" class="mt-1 leading-relaxed"></div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <a id="duplicateOpenListing" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-lg border border-amber-400 bg-white px-2.5 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-slate-800 dark:text-amber-200">Оголошення ↗</a>
-              <button type="button" id="duplicateOpenCard" class="rounded-lg border border-amber-400 bg-amber-100/80 px-2.5 py-1.5 font-semibold text-amber-950 hover:bg-amber-200 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-100">Відкрити картку</button>
+              <a id="duplicateOpenListing" href="#" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox hidden px-2.5 py-1.5 text-xs font-bold uppercase">Оголошення ↗</a>
+              <button type="button" id="duplicateOpenCard" class="themed-btn themed-accent px-2.5 py-1.5 text-xs font-black uppercase">Відкрити картку</button>
             </div>
           </div>
         </div>
-        <label><span class="mb-1.5 block text-sm font-medium">Статус</span><select id="status" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></select></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Коли звільняється</span><input id="available" value="Одразу" placeholder="Наприклад, з 1 січня" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <div class="sm:col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
-          <div class="mb-3 flex items-center justify-between gap-2"><div><div class="text-sm font-semibold text-indigo-900 dark:text-indigo-200">▦ Огляд квартири</div><div class="text-xs text-indigo-700/80 dark:text-indigo-300/70">Заповни, коли час огляду вже узгоджено</div></div><button type="button" id="clearViewing" class="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300">Очистити</button></div>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <label><span class="mb-1.5 block text-xs font-medium">Дата й час огляду</span><input id="viewingAt" type="datetime-local" class="focus-ring w-full rounded-xl border border-indigo-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-            <label><span class="mb-1.5 block text-xs font-medium">Дорога в один бік, хв</span><input id="travelMinutes" type="number" min="0" step="5" value="30" placeholder="30" class="focus-ring w-full rounded-xl border border-indigo-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
+
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Статус</span>
+          <select id="status" class="themed-input focus-ring w-full px-3 py-2.5 text-xs"></select>
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Коли звільняється</span>
+          <input id="available" value="Одразу" placeholder="Наприклад, з 1 січня" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+
+        <div class="themed-subbox sm:col-span-2 p-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black uppercase">▦ Огляд квартири</div>
+              <div class="themed-muted text-[11px]">При виборі дати статус автоматично перейде у «Чекаємо оглядок»</div>
+            </div>
+            <button type="button" id="clearViewing" class="themed-btn themed-subbox px-2.5 py-1 text-[11px] font-bold uppercase">Очистити</button>
           </div>
-          <p id="viewingPreview" class="mt-3 text-xs leading-relaxed text-indigo-800 dark:text-indigo-200">Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label>
+              <span class="mb-1.5 block text-[11px] font-bold uppercase">Дата й час огляду</span>
+              <input id="viewingAt" type="datetime-local" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+            </label>
+            <label>
+              <span class="mb-1.5 block text-[11px] font-bold uppercase">Дорога в один бік, хв</span>
+              <input id="travelMinutes" type="number" min="0" step="5" value="30" placeholder="30" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+            </label>
+          </div>
+          <p id="viewingPreview" class="mt-3 text-xs leading-relaxed">Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.</p>
         </div>
-        <label id="reasonWrap" class="hidden sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Причина відмови</span><input id="reason" placeholder="Чому не підійшла квартира?" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <div class="sm:col-span-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+
+        <label id="reasonWrap" class="hidden sm:col-span-2">
+          <span class="mb-1.5 block text-xs font-bold uppercase">Причина відмови</span>
+          <input id="reason" placeholder="Чому не підійшла квартира?" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+
+        <div class="themed-subbox sm:col-span-2 p-3">
           <style>
-            #priorityPicker .star-btn { width:40px; height:40px; padding:0; border-radius:10px; cursor:pointer; }
-            .star-btn svg { width:30px; height:30px; pointer-events:none; fill:transparent; stroke:#cbd5e1; stroke-width:1.6; stroke-linejoin:round;
-              transition: fill .18s, stroke .18s, opacity .18s, transform .25s cubic-bezier(.34,1.8,.64,1), filter .2s;
-              transition-delay: calc(var(--i) * 30ms); }
-            .dark .star-btn svg { stroke:#475569; }
-            .star-btn.is-hover svg { fill:#fde68a; stroke:#fbbf24; transform:translateY(-2px) scale(1.1); }
-            .dark .star-btn.is-hover svg { fill:rgba(251,191,36,.35); stroke:#fbbf24; }
-            .star-btn.is-on svg, .dark .star-btn.is-on svg { fill:#f59e0b; stroke:#d97706; filter:drop-shadow(0 2px 5px rgba(245,158,11,.4)); }
-            .star-btn.is-dim svg { opacity:.4; }
-            .star-btn:focus-visible { outline:2px solid #f59e0b; }
-            .star-btn.pop svg { animation: star-pop .4s ease-out calc(var(--i) * 45ms); }
-            @keyframes star-pop { 40% { transform:scale(1.35) rotate(-10deg); } 70% { transform:scale(.92); } }
-            @media (prefers-reduced-motion: reduce) { .star-btn svg { transition:none; animation:none !important; } }
+            #priorityPicker .star-btn { width:38px; height:38px; padding:0; cursor:pointer; }
+            .star-btn svg {
+              width:26px; height:26px; pointer-events:none; fill:transparent; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; opacity:.45;
+              transition: fill .15s, opacity .15s, transform .2s;
+              transition-delay: calc(var(--i) * 25ms);
+            }
+            .star-btn.is-hover svg { fill:var(--accent); opacity:.85; transform:translateY(-2px) scale(1.08); }
+            .star-btn.is-on svg { fill:var(--accent); opacity:1; }
+            .star-btn.is-dim svg { opacity:.35; }
+            .star-btn.pop svg { animation: star-pop .35s ease-out calc(var(--i) * 35ms); }
+            @keyframes star-pop { 45% { transform:scale(1.25); } 80% { transform:scale(.95); } }
           </style>
-          <div class="text-sm font-semibold">Пріоритетність квартири</div>
+          <div class="text-xs font-black uppercase">Пріоритетність квартири</div>
           <div class="mt-1 flex flex-wrap items-center gap-x-3">
             <div id="priorityPicker" class="flex" role="group" aria-label="Оцінка квартири від 0 до 5 зірок"></div>
-            <span id="priorityText" class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></span>
+            <span id="priorityText" class="themed-muted text-xs" aria-live="polite"></span>
           </div>
           <input type="hidden" id="priority" value="0">
         </div>
-        <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Примітки</span><textarea id="notes" rows="3" placeholder="Умови, комунальні платежі, меблі, що уточнити..." class="focus-ring w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></textarea></label>
-        <div class="mt-2 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 dark:border-slate-800 sm:col-span-2 sm:flex-row sm:justify-between">
-          <button type="button" id="deleteBtn" class="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Видалити запис</button>
-          <div class="flex justify-end gap-2 sm:ml-auto"><button type="button" id="cancelBtn" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700">Скасувати</button><button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Зберегти</button></div>
+
+        <label class="sm:col-span-2">
+          <span class="mb-1.5 block text-xs font-bold uppercase">Примітки</span>
+          <textarea id="notes" rows="3" placeholder="Умови, комунальні, меблі, деталі..." class="themed-input focus-ring w-full resize-y px-3 py-2.5 text-xs"></textarea>
+        </label>
+
+        <div class="mt-2 flex flex-col-reverse gap-2 border-t border-current/20 pt-4 sm:col-span-2 sm:flex-row sm:justify-between">
+          <button type="button" id="deleteBtn" class="themed-btn hidden bg-rose-600 px-4 py-2.5 text-xs font-black uppercase text-white">Видалити</button>
+          <div class="flex justify-end gap-2 sm:ml-auto">
+            <button type="button" id="cancelBtn" class="themed-btn themed-subbox px-4 py-2.5 text-xs font-bold uppercase">Скасувати</button>
+            <button type="submit" class="themed-btn themed-accent px-5 py-2.5 text-xs font-black uppercase">Зберегти</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
-  <div id="githubModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm no-print">
-    <div class="my-8 w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:p-7">
-      <div class="mb-5 flex items-start justify-between gap-4">
-        <div><div class="text-xs font-semibold uppercase tracking-widest text-indigo-500">Спільна база</div><h2 class="mt-1 text-xl font-bold">Підключення GitHub</h2></div>
-        <button id="closeGithubModal" class="rounded-lg px-2 py-1 text-2xl leading-none text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
+
+  <div id="githubModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-black/75 p-4 no-print">
+    <div class="themed-box my-8 w-full max-w-xl p-5 sm:p-7">
+      <div class="mb-5 flex items-start justify-between gap-4 border-b border-current/20 pb-4">
+        <div>
+          <div class="themed-muted text-[11px] font-black uppercase tracking-widest">Спільна база</div>
+          <h2 class="themed-heading mt-1 text-xl font-black">Підключення GitHub</h2>
+        </div>
+        <button id="closeGithubModal" class="themed-btn themed-subbox px-3 py-1 text-lg font-black">×</button>
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
-        <label><span class="mb-1.5 block text-sm font-medium">GitHub owner</span><input id="ghOwner" placeholder="username або organization" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Repository</span><input id="ghRepo" placeholder="flatbase" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Branch</span><input id="ghBranch" value="main" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label><span class="mb-1.5 block text-sm font-medium">Шлях до JSON</span><input id="ghPath" value="data/apartments.json" class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
-        <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-medium">Fine-grained Personal Access Token</span><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." class="focus-ring w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"></label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">GitHub owner</span>
+          <input id="ghOwner" placeholder="username або organization" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Repository</span>
+          <input id="ghRepo" placeholder="flatbase" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Branch</span>
+          <input id="ghBranch" value="main" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label>
+          <span class="mb-1.5 block text-xs font-bold uppercase">Шлях до JSON</span>
+          <input id="ghPath" value="data/apartments.json" class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
+        <label class="sm:col-span-2">
+          <span class="mb-1.5 block text-xs font-bold uppercase">Fine-grained Personal Access Token</span>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." class="themed-input focus-ring w-full px-3 py-2.5 text-xs">
+        </label>
       </div>
-      <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
-        Токен створюється в GitHub. У Repository permissions обери лише <b>Contents → Read and write</b>; усі інші дозволи залишай <b>No access</b>. У Repository access обери <b>Only select repositories</b> і вкажи цей репозиторій. Токен зберігається тільки в localStorage цього браузера — не коміть його у репозиторій.
-        <a class="ml-1 font-semibold underline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Створити токен ↗</a>
+      <div class="themed-subbox mt-4 p-3 text-xs leading-relaxed">
+        У Repository permissions обери лише <b>Contents → Read and write</b>. Токен зберігається тільки в <code>localStorage</code>.
+        <a class="ml-1 font-black underline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Створити токен ↗</a>
       </div>
       <div class="mt-5 flex flex-wrap justify-between gap-2 gh-actions">
-        <button id="disconnectGithub" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">Від'єднати</button>
-        <div class="flex gap-2"><button id="refreshGithub" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold dark:border-slate-700">Оновити з GitHub</button><button id="connectGithub" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Підключити</button></div>
+        <button id="disconnectGithub" class="themed-btn bg-rose-600 px-3 py-2.5 text-xs font-black uppercase text-white">Від'єднати</button>
+        <div class="flex gap-2">
+          <button id="refreshGithub" class="themed-btn themed-subbox px-4 py-2.5 text-xs font-bold uppercase">Оновити з GitHub</button>
+          <button id="connectGithub" class="themed-btn themed-accent px-5 py-2.5 text-xs font-black uppercase">Підключити</button>
+        </div>
       </div>
-      <p id="githubHelp" class="mt-3 text-xs text-slate-500 dark:text-slate-400">Публічну базу можна читати без токена. Для редагування потрібен токен із правом запису.</p>
+      <p id="githubHelp" class="themed-muted mt-3 text-xs">Публічну базу можна читати без токена. Для редагування потрібен токен із правом запису.</p>
     </div>
   </div>
-  <div id="toast" class="fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl"></div>
+
+  <div id="toast" class="themed-box themed-accent fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 px-4 py-3 text-xs font-black uppercase"></div>
 
 <script>
 (() => {
   const STORAGE_KEY = 'flatbase_apartments_v1';
   const THEME_KEY = 'flatbase_theme';
+  const SKIN_KEY = 'flatbase_skin_v3';
+  const VIEWING_WAIT_STATUS = 'Чекаємо оглядок';
+  const VIEWING_DONE_STATUS = 'Пройшли оглядки (чекаємо на відповідь)';
   const STATUSES = [
     'Написали',
     'В процесі листування',
-    'Чекаємо оглядок',
-    'Пройшли оглядки (чекаємо на відповідь)',
+    VIEWING_WAIT_STATUS,
+    VIEWING_DONE_STATUS,
     'Зняли',
     'Відмова'
   ];
-  const statusStyles = {
-    'В процесі листування': 'bg-teal-50 text-teal-700 dark:bg-teal-400/10 dark:text-teal-300',
-    'Написали': 'bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300',
-    'Чекаємо оглядок': 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300',
-    'Пройшли оглядки (чекаємо на відповідь)': 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300',
-    'Зняли': 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300',
-    'Відмова': 'bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300'
+
+  const SKIN_LABELS = {
+    brutalist: '01 · Brutalist Terminal',
+    stalker: '02 · S.T.A.L.K.E.R. PDA (КПК)',
+    skill4ltu: '03 · Skill4ltu Index (WoT)',
+    linear: '04 · Rauno / Linear Rows',
+    cyberpunk: '05 · Cyberpunk Netwatch HUD',
+    blueprint: '06 · Architectural Blueprint'
   };
+
+  const DARK_ONLY_SKINS = new Set(['stalker', 'skill4ltu', 'linear', 'cyberpunk', 'blueprint']);
+
+  const statusStyles = {
+    'В процесі листування': 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-200 border border-cyan-500/50',
+    'Написали': 'bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-500/50',
+    [VIEWING_WAIT_STATUS]: 'bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/60',
+    [VIEWING_DONE_STATUS]: 'bg-fuchsia-500/20 text-fuchsia-900 dark:text-fuchsia-200 border border-fuchsia-500/50',
+    'Зняли': 'bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 border border-emerald-500/60',
+    'Відмова': 'bg-rose-500/25 text-rose-900 dark:text-rose-200 border border-rose-500/60'
+  };
+
   const $ = id => document.getElementById(id);
   const DIFF_KEY = 'flatbase_diff_v1';
   let base = loadData();
@@ -389,6 +854,76 @@
   let calendarMode = 'month';
   let highlightedApartmentId = null;
 
+  const cursorEl = $('customCursor');
+  window.addEventListener('pointermove', e => {
+    if (!cursorEl) return;
+    cursorEl.style.left = e.clientX + 'px';
+    cursorEl.style.top = e.clientY + 'px';
+    const interactive = e.target.closest('button, a, select, input, textarea, [data-edit]');
+    cursorEl.classList.toggle('is-hover', !!interactive);
+  });
+
+  function currentSkin() {
+    return document.documentElement.getAttribute('data-skin') || 'brutalist';
+  }
+
+  function toggleSkinPopover(forceOpen) {
+    const popover = $('skinMenuPopover');
+    const btn = $('skinMenuBtn');
+    if (!popover || !btn) return;
+    const isOpen = typeof forceOpen === 'boolean' ? forceOpen : popover.classList.contains('hidden');
+    popover.classList.toggle('hidden', !isOpen);
+    btn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function applySkin(skinName) {
+    const valid = SKIN_LABELS[skinName] ? skinName : 'brutalist';
+    document.documentElement.setAttribute('data-skin', valid);
+    localStorage.setItem(SKIN_KEY, valid);
+
+    document.querySelectorAll('[data-skin-choice]').forEach(btn => {
+      const active = btn.dataset.skinChoice === valid;
+      btn.classList.toggle('themed-accent', active);
+    });
+
+    if (DARK_ONLY_SKINS.has(valid)) {
+      document.documentElement.classList.add('dark');
+      $('themeIcon').textContent = '☀';
+    } else {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const dark = savedTheme ? savedTheme === 'dark' : false;
+      document.documentElement.classList.toggle('dark', dark);
+      $('themeIcon').textContent = dark ? '☀' : '☾';
+    }
+
+    const listEl = $('apartmentList');
+    if (valid === 'linear') {
+      listEl.className = 'flex flex-col gap-1.5';
+    } else {
+      listEl.className = 'grid gap-4 lg:grid-cols-2';
+    }
+
+    render();
+  }
+
+  $('skinMenuBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    toggleSkinPopover();
+  });
+
+  document.querySelectorAll('[data-skin-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.skinChoice;
+      applySkin(chosen);
+      toggleSkinPopover(false);
+      toast('Стиль: ' + SKIN_LABELS[chosen]);
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (!$('skinMenuWrap').contains(e.target)) toggleSkinPopover(false);
+  });
+
   function loadData() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -396,15 +931,15 @@
       return list.filter(item => !item || item.id !== '__flatbase_settings__');
     } catch { return []; }
   }
+
   const GH_CONFIG_KEY = 'flatbase_github_config_v1';
   function inferGithubConfigFromUrl() {
     const host = location.hostname.toLowerCase();
-    // GitHub Pages project site: username.github.io/repository/...
     const match = host.match(/^([a-z0-9-]+)\.github\.io$/);
     const segments = location.pathname.split('/').filter(Boolean);
     if (!match || !segments.length) return null;
     let repo = segments[0];
-    try { repo = decodeURIComponent(repo); } catch { /* keep raw segment */ }
+    try { repo = decodeURIComponent(repo); } catch {}
     return {
       owner: match[1],
       repo,
@@ -413,9 +948,9 @@
       token: ''
     };
   }
+
   const inferredGithubConfig = inferGithubConfigFromUrl();
   const savedGithubConfig = readGithubConfig();
-  // URL-derived repository identity wins over stale local settings; keep only the user's token.
   let githubConfig = inferredGithubConfig
     ? { ...inferredGithubConfig, token: savedGithubConfig?.token || '' }
     : savedGithubConfig;
@@ -436,70 +971,46 @@
     return h;
   }
   function setSyncLabel(value) { $('syncLabel').textContent = value; }
-  /*SYNC*/
-  function cloneData(value) {
-    return JSON.parse(JSON.stringify(value));
-  }
+
+  function cloneData(value) { return JSON.parse(JSON.stringify(value)); }
 
   function makeDiff(from, to) {
     const old = new Map(from.map(a => [a.id, a]));
     const ids = new Set(to.map(a => a.id));
-
     const d = {
       added: [],
       changed: {},
       deleted: from.filter(a => !ids.has(a.id)).map(a => a.id)
     };
-
     for (const a of to) {
       const o = old.get(a.id);
-
-      if (!o) {
-        d.added.push(a);
-        continue;
-      }
-
+      if (!o) { d.added.push(a); continue; }
       const fields = {};
-
       for (const k of Object.keys({ ...o, ...a })) {
-        if (JSON.stringify(o[k]) !== JSON.stringify(a[k])) {
-          fields[k] = a[k] ?? null;
-        }
+        if (JSON.stringify(o[k]) !== JSON.stringify(a[k])) fields[k] = a[k] ?? null;
       }
-
       if (Object.keys(fields).length) d.changed[a.id] = fields;
     }
-
     return d;
   }
 
   function applyDiff(list, d) {
     const gone = new Set(d.deleted);
     const have = new Set(list.map(a => a.id));
-
     return cloneData([
       ...d.added.filter(a => !have.has(a.id)),
-      ...list
-        .filter(a => !gone.has(a.id))
-        .map(a => ({ ...a, ...d.changed[a.id] }))
+      ...list.filter(a => !gone.has(a.id)).map(a => ({ ...a, ...d.changed[a.id] }))
     ]);
   }
 
-  /*END*/
-
   function hasLocalChanges() {
     const d = makeDiff(base, apartments);
-    return d.added.length + d.deleted.length +
-      Object.keys(d.changed).length > 0;
+    return d.added.length + d.deleted.length + Object.keys(d.changed).length > 0;
   }
 
   function updatePublishButton() {
     const dirty = hasLocalChanges();
-
-    $('publishBtn').classList.toggle(
-      'hidden', !(dirty && remoteReady)
-    );
-
+    $('publishBtn').classList.toggle('hidden', !(dirty && remoteReady));
     if (remoteReady) {
       setSyncLabel(
         dirty ? 'є неопубліковані зміни' :
@@ -520,9 +1031,7 @@
     remoteSha = remote.sha;
     remoteReady = true;
     remoteConflict = false;
-
     localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
-
     apartments = applyDiff(base, diff);
     expireIgnored(apartments);
   }
@@ -541,6 +1050,7 @@
       sha: file.sha
     };
   }
+
   async function connectGithub() {
     const owner = $('ghOwner').value.trim(), repo = $('ghRepo').value.trim();
     const branch = $('ghBranch').value.trim() || 'main';
@@ -552,36 +1062,31 @@
     setSyncLabel('підключення…');
     const remote = await fetchRemote();
     adopt(remote);
-    render(); updatePublishButton();
+    render();
+    updatePublishButton();
     toast('Спільну базу завантажено');
   }
+
   async function refreshGithub() {
     if (!githubConfig) throw new Error('Спочатку налаштуй GitHub.');
     const remote = await fetchRemote();
     adopt(remote);
-    render(); updatePublishButton();
+    render();
+    updatePublishButton();
     toast('Дані оновлено з GitHub');
   }
+
   async function pushRemote() {
     if (!githubConfig || !githubConfig.token || !remoteReady) return;
-
     setSyncLabel('збереження…');
-
     const latest = await fetchRemote();
     const merged = applyDiff(latest.data, diff);
-
     expireIgnored(merged);
 
-    const content = btoa(
-      unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))
-    );
-
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(merged, null, 2))));
     const response = await fetch(githubApiUrl(), {
       method: 'PUT',
-      headers: {
-        ...githubHeaders(),
-        'Content-Type': 'application/json'
-      },
+      headers: { ...githubHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: 'Update shared Flatbase database',
         content,
@@ -591,7 +1096,6 @@
     });
 
     const result = await response.json();
-
     if (!response.ok) {
       remoteConflict = response.status === 409;
       updatePublishButton();
@@ -600,31 +1104,22 @@
 
     diff = { added: [], changed: {}, deleted: [] };
     localStorage.removeItem(DIFF_KEY);
-
     adopt({ data: merged, sha: result.content.sha });
-
     render();
     updatePublishButton();
   }
 
   const IGNORE_DAYS = 4;
 
-  const VIEWING_WAIT_STATUS = 'Чекаємо оглядок';
-  const VIEWING_DONE_STATUS = 'Пройшли оглядки (чекаємо на відповідь)';
-
   function expireCompletedViewings(list, nowMs = Date.now()) {
-    // flatbase_auto_viewing_statuses_v1
     let changed = false;
     list.forEach(a => {
       if (!a || !a.viewingAt) return;
       if (['Зняли', 'Відмова', VIEWING_DONE_STATUS].includes(a.status)) return;
-
       const startMs = new Date(a.viewingAt).getTime();
       if (Number.isNaN(startMs)) return;
-
       const travelMs = Math.max(0, Number(a.travelMinutes) || 0) * 60000;
       const homeEndMs = startMs + 30 * 60000 + travelMs;
-
       if (nowMs >= homeEndMs) {
         a.status = VIEWING_DONE_STATUS;
         a.statusChangedAt = new Date(homeEndMs).toISOString();
@@ -637,12 +1132,8 @@
   function expireIgnored(list) {
     let changed = false;
     list.forEach(a => {
-      const deadline =
-        Date.parse(a.statusChangedAt || a.createdAt) +
-        IGNORE_DAYS * 86400000;
-
+      const deadline = Date.parse(a.statusChangedAt || a.createdAt) + IGNORE_DAYS * 86400000;
       if (a.status !== 'Написали' || !(Date.now() > deadline)) return;
-
       Object.assign(a, {
         status: 'Відмова',
         reason: 'Ігнорує',
@@ -654,23 +1145,26 @@
     return changed;
   }
 
-  function escapeHtml(value='') {
-    return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function escapeHtml(value = '') {
+    return String(value).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
   }
+
   function money(n) { return new Intl.NumberFormat('uk-UA').format(Number(n) || 0); }
-  // Нормалізація робить пошук нечутливим до діакритики: Ružinov = Ruzinov.
-  function normalizeDistrictText(value='') {
+
+  function normalizeDistrictText(value = '') {
     return String(value)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[łŁ]/g, m => m === 'Ł' ? 'L' : 'l')
       .toLocaleLowerCase('sk-SK');
   }
-  function escapeRegex(value='') {
+
+  function escapeRegex(value = '') {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
-  // Основні райони Братислави, які використовуємо для пошуку квартир.
-  // Віддалені периферійні селища (наприклад, Záhorská Bystrica, Čunovo, Jarovce, Rusovce) навмисно не додаємо.
+
   const DISTRICTS = [
     { value: 'stare-mesto', label: 'Staré Mesto', aliases: ['Staré Mesto', 'Stare Mesto'] },
     { value: 'ruzinov', label: 'Ružinov', aliases: ['Ružinov', 'Ruzinov', 'Nivy', 'Trnávka', 'Trnavka'] },
@@ -686,10 +1180,10 @@
     { value: 'podunajske-biskupice', label: 'Podunajské Biskupice', aliases: ['Podunajské Biskupice', 'Podunajske Biskupice', 'Biskupice'] },
     { value: 'vajnory', label: 'Vajnory', aliases: ['Vajnory'] }
   ];
-  function buildDistrictRegex(value='') {
+
+  function buildDistrictRegex(value = '') {
     const district = DISTRICTS.find(d => d.value === value);
     if (!district) return null;
-    // Межі слів не дають, наприклад, знайти Rača всередині назви вулиці Račianska.
     const alternatives = district.aliases.map(alias => {
       const words = normalizeDistrictText(alias).trim().split(/[\s-]+/).map(escapeRegex);
       return words.join('[\\s-]+');
@@ -697,18 +1191,20 @@
     try { return new RegExp('(?:^|[^a-z0-9])(?:' + alternatives.join('|') + ')(?=$|[^a-z0-9])', 'i'); }
     catch { return null; }
   }
+
   function fillStatuses() {
     $('status').innerHTML = STATUSES.map(s => `<option>${escapeHtml(s)}</option>`).join('');
     $('statusFilter').innerHTML = '<option value="">Усі статуси</option>' + STATUSES.map(s => `<option>${escapeHtml(s)}</option>`).join('');
     $('districtFilter').innerHTML = '<option value="">Усі райони</option>' + DISTRICTS.map(d => `<option value="${escapeHtml(d.value)}">${escapeHtml(d.label)}</option>`).join('');
   }
+
   function toast(message) {
     $('toast').textContent = message;
     $('toast').classList.remove('hidden');
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 2400);
   }
-  // flatbase_viewing_live_states_overdue_v1
+
   function getViewingState(apartment, nowMs = Date.now()) {
     if (!apartment || !apartment.viewingAt) return null;
     const startMs = new Date(apartment.viewingAt).getTime();
@@ -720,102 +1216,188 @@
     const homeEndMs = viewEndMs + travelMs;
 
     if (nowMs >= leaveMs && nowMs < startMs) {
-      return {
-        phase: 'to_viewing',
-        orderRank: 0,
-        label: 'В дорозі на огляд',
-        badgeClass: 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-400/15 dark:text-amber-200 dark:border-amber-400/30',
-        startMs,
-        homeEndMs
-      };
+      return { phase: 'to_viewing', orderRank: 0, label: 'В дорозі на огляд', badgeClass: 'bg-amber-400 text-slate-950 border border-amber-700', startMs, homeEndMs };
     }
-
     if (nowMs >= startMs && nowMs < viewEndMs) {
-      return {
-        phase: 'in_viewing',
-        orderRank: 1,
-        label: 'Зараз йде оглядка',
-        badgeClass: 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-400/15 dark:text-emerald-200 dark:border-emerald-400/30',
-        startMs,
-        homeEndMs
-      };
+      return { phase: 'in_viewing', orderRank: 1, label: 'Зараз йде оглядка', badgeClass: 'bg-emerald-400 text-slate-950 border border-emerald-700', startMs, homeEndMs };
     }
-
     if (nowMs >= viewEndMs && nowMs < homeEndMs) {
-      return {
-        phase: 'to_home',
-        orderRank: 2,
-        label: 'В дорозі додому',
-        badgeClass: 'bg-sky-100 text-sky-900 border border-sky-300 dark:bg-sky-400/15 dark:text-sky-200 dark:border-sky-400/30',
-        startMs,
-        homeEndMs
-      };
+      return { phase: 'to_home', orderRank: 2, label: 'В дорозі додому', badgeClass: 'bg-sky-400 text-slate-950 border border-sky-700', startMs, homeEndMs };
     }
-
     if (nowMs >= homeEndMs && !['Зняли', 'Відмова'].includes(apartment.status)) {
-      return {
-        phase: 'past_unclosed',
-        orderRank: 3,
-        label: 'Огляд пройшов · зміни статус',
-        badgeClass: 'bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-500/30',
-        startMs,
-        homeEndMs
-      };
+      return { phase: 'past_unclosed', orderRank: 3, label: 'Огляд пройшов · зміни статус', badgeClass: 'bg-rose-600 text-white border border-rose-900', startMs, homeEndMs };
     }
-
-    return {
-      phase: 'scheduled',
-      orderRank: 4,
-      label: '',
-      badgeClass: '',
-      startMs,
-      homeEndMs
-    };
+    return { phase: 'scheduled', orderRank: 4, label: '', badgeClass: '', startMs, homeEndMs };
   }
 
   function isLiveViewingPhase(phase) {
     return phase === 'to_viewing' || phase === 'in_viewing' || phase === 'to_home';
   }
 
+  function buildCardHtml(a, nowMs, skin) {
+    const badge = statusStyles[a.status] || 'bg-slate-500/20 border border-slate-500/40';
+    const phone = a.phone
+      ? `<a class="font-bold underline decoration-2 underline-offset-2" href="tel:${escapeHtml(a.phone)}">${escapeHtml(a.phone)}</a>`
+      : '<span class="themed-muted">Не вказано</span>';
+    const reason = a.status === 'Відмова' && a.reason
+      ? `<div class="mt-3 border border-rose-500 bg-rose-500/15 px-3 py-2 text-xs"><b>Причина:</b> ${escapeHtml(a.reason)}</div>`
+      : '';
+    const rating = Math.max(0, Math.min(5, Number(a.priority) || 0));
+    const priorityBadge = rating > 0
+      ? `<span data-stars="${rating}" class="inline-flex items-center gap-1 border border-amber-500/60 bg-amber-400/25 px-2 py-0.5 text-[10px] font-black uppercase" title="Пріоритетна квартира: ${rating}/5">★ ${rating}/5</span>`
+      : `<span data-stars="0" class="hidden"></span>`;
+
+    const vState = getViewingState(a, nowMs);
+    const vLive = vState && isLiveViewingPhase(vState.phase);
+    const vPast = vState && vState.phase === 'past_unclosed';
+    const vCardClass = vLive ? 'viewing-live-card ' : (vPast ? 'viewing-past-card ' : '');
+    const vBadge = vState && vState.label
+      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-black uppercase ${vState.badgeClass} ${vLive ? 'viewing-live-badge' : ''}">${escapeHtml(vState.label)}</span>`
+      : '';
+
+    // 04 · Rauno / Linear Rows
+    if (skin === 'linear') {
+      return `<article data-apartment-id="${escapeHtml(a.id)}" class="${a.id === highlightedApartmentId ? 'new-apartment-highlight ' : ''}${vCardClass}themed-box flex flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase ${badge}">${escapeHtml(a.status || 'Написали')}</span>
+          ${vBadge}
+          <span class="truncate text-sm font-bold">${escapeHtml(a.address)}</span>
+          <span class="themed-muted text-xs">${escapeHtml(a.area)} м²</span>
+          ${priorityBadge}
+          ${a.viewingAt ? `<span class="themed-subbox px-2 py-0.5 text-[10px] font-bold">▦ ${escapeHtml(formatDateTime(a.viewingAt))}</span>` : ''}
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <span class="text-sm font-black">€${money(a.price)}</span>
+          <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox px-2.5 py-1 text-[11px] font-bold">↗</a>
+          <button data-message="${escapeHtml(a.id)}" class="themed-btn themed-accent px-2.5 py-1 text-[11px] font-bold">MSG</button>
+          <button data-edit="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-2.5 py-1 text-[11px] font-bold">Edit</button>
+          <button data-status="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-2.5 py-1 text-[11px] font-bold">↻</button>
+        </div>
+      </article>`;
+    }
+
+    // 03 · Skill4ltu Index (WoT)
+    if (skin === 'skill4ltu') {
+      const eurPerSqm = Number(a.area) > 0 ? Math.round(Number(a.price) / Number(a.area)) : 0;
+      return `<article data-apartment-id="${escapeHtml(a.id)}" class="${a.id === highlightedApartmentId ? 'new-apartment-highlight ' : ''}${vCardClass}themed-box print-card flex h-full flex-col p-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-700 pb-3">
+          <div class="flex items-center gap-2">
+            <span data-stars="${rating}" class="rounded px-2.5 py-1 text-xs font-black uppercase">${rating > 0 ? `★ ${rating} MoE` : 'UNRATED'}</span>
+            <span class="rounded px-2 py-0.5 text-[11px] font-bold uppercase ${badge}">${escapeHtml(a.status || 'Написали')}</span>
+          </div>
+          <span class="text-xs font-bold text-slate-400">${eurPerSqm ? `${eurPerSqm} €/м²` : ''}</span>
+        </div>
+        <div class="mt-3 flex items-start justify-between gap-3">
+          <h3 class="text-base font-black tracking-tight">${escapeHtml(a.address)}</h3>
+          <div class="rounded bg-purple-600 px-3 py-1 text-right font-black text-white">€${money(a.price)}</div>
+        </div>
+        ${vBadge ? `<div class="mt-2">${vBadge}</div>` : ''}
+        <div class="mt-3 grid grid-cols-3 gap-2 rounded bg-slate-900/80 p-2.5 text-center text-xs">
+          <div><div class="text-[10px] text-slate-400">AREA</div><div class="font-bold">${escapeHtml(a.area)} м²</div></div>
+          <div><div class="text-[10px] text-slate-400">FREE</div><div class="truncate font-bold">${escapeHtml(a.available || 'Now')}</div></div>
+          <div><div class="text-[10px] text-slate-400">CONTACT</div><div class="truncate">${phone}</div></div>
+        </div>
+        ${a.viewingAt ? `<div class="mt-2.5 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <b>ОГЛЯД:</b> ${escapeHtml(formatDateTime(a.viewingAt))} (${escapeHtml(a.travelMinutes || 0)} хв дорога)
+        </div>` : ''}
+        ${a.notes ? `<p class="mt-2.5 whitespace-pre-wrap text-xs text-slate-300">${escapeHtml(a.notes)}</p>` : ''}
+        ${reason}
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+          <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-purple-400 underline">Оголошення ↗</a>
+          <div class="flex flex-wrap gap-1.5 no-print">
+            <button data-message="${escapeHtml(a.id)}" class="themed-btn themed-accent px-3 py-1 text-[11px] font-bold uppercase">Повідомлення</button>
+            <button data-edit="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-3 py-1 text-[11px] font-bold uppercase">Редагувати</button>
+            <button data-status="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-3 py-1 text-[11px] font-bold uppercase">Статус</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    // 01 Brutalist (default), 02 S.T.A.L.K.E.R. PDA, 05 Cyberpunk, 06 Blueprint
+    return `<article data-apartment-id="${escapeHtml(a.id)}" class="${a.id === highlightedApartmentId ? 'new-apartment-highlight ' : ''}${vCardClass}themed-box print-card flex h-full flex-col p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="mb-2 flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 text-[10px] font-black uppercase ${badge}">${escapeHtml(a.status || 'Написали')}</span>
+            ${vBadge}
+            <span class="themed-subbox px-1.5 py-0.5 text-[10px] font-bold">${escapeHtml(a.area)} м²</span>
+            ${priorityBadge}
+          </div>
+          <h3 class="text-lg font-black tracking-tight">${escapeHtml(a.address)}</h3>
+        </div>
+        <div class="themed-accent border-2 px-3 py-1.5 text-right">
+          <div class="text-lg font-black leading-none">€${money(a.price)}</div>
+          <div class="mt-0.5 text-[10px] font-bold uppercase">/ міс</div>
+        </div>
+      </div>
+
+      <div class="mt-4 grid gap-3 border-y border-current/20 py-3 text-xs sm:grid-cols-2">
+        <div><div class="themed-muted mb-1 text-[10px] font-bold uppercase">Контакт</div>${phone}</div>
+        <div><div class="themed-muted mb-1 text-[10px] font-bold uppercase">Звільняється</div><div class="font-semibold">${escapeHtml(a.available || 'Не вказано')}</div></div>
+      </div>
+
+      ${a.viewingAt ? `<div class="themed-subbox mt-3 p-3 text-xs">
+        <div class="font-black uppercase">▦ Огляд: ${escapeHtml(formatDateTime(a.viewingAt))}</div>
+        <div class="themed-muted mt-1 text-[11px]">Виїзд ${escapeHtml(formatTime(addMinutes(new Date(a.viewingAt), -Number(a.travelMinutes || 0))))} · огляд 30 хв · вдома ${escapeHtml(formatTime(addMinutes(new Date(a.viewingAt), 30 + Number(a.travelMinutes || 0))))} · дорога ${escapeHtml(a.travelMinutes || 0)} хв</div>
+      </div>` : ''}
+
+      ${a.notes ? `<p class="mt-3 whitespace-pre-wrap text-xs leading-relaxed opacity-90">${escapeHtml(a.notes)}</p>` : ''}
+      ${reason}
+
+      <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+        <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-black uppercase underline decoration-2 underline-offset-2">Оголошення ↗</a>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button data-message="${escapeHtml(a.id)}" class="themed-btn themed-accent px-3 py-1.5 text-[11px] font-black uppercase">Повідомлення</button>
+          <button data-edit="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-3 py-1.5 text-[11px] font-bold uppercase">Редагувати</button>
+          <button data-status="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-3 py-1.5 text-[11px] font-bold uppercase">Статус</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
   function render() {
     const nowMs = Date.now();
+    const skin = currentSkin();
+
     if (expireCompletedViewings(apartments, nowMs)) {
       diff = makeDiff(base, apartments);
       localStorage.setItem(DIFF_KEY, JSON.stringify(diff));
       updatePublishButton();
     }
+
     const query = $('searchInput').value.trim().toLowerCase();
     const districtRegex = buildDistrictRegex($('districtFilter').value);
     const status = $('statusFilter').value;
     const sort = $('sortSelect').value;
+
     const filtered = apartments.filter(a => {
-      const haystack = [a.address,a.phone,a.notes,a.reason,a.available,a.url].join(' ').toLowerCase();
+      const haystack = [a.address, a.phone, a.notes, a.reason, a.available, a.url].join(' ').toLowerCase();
       const normalizedAddress = normalizeDistrictText(a.address || '');
       return (!query || haystack.includes(query))
         && (!districtRegex || districtRegex.test(normalizedAddress))
         && (!status || a.status === status);
     });
+
     const statusPriority = value => {
       const s = String(value || '').trim().toLocaleLowerCase('uk');
-      // Успішно орендовані / зняті квартири — найвищий пріоритет.
       if (['зняли', 'успіх', 'успішно', 'орендували', 'знято'].includes(s)) return 0;
-      // Після огляду, очікуємо рішення власника.
-      if (s.includes('пройшли огляд') || s.includes('після огляд') || s.includes('оглядк') && (s.includes('відповід') || s.includes('чекаємо'))) return 1;
+      if (s.includes('пройшли огляд') || s.includes('після огляд') || (s.includes('оглядк') && (s.includes('відповід') || s.includes('чекаємо')))) return 1;
       if (s.includes('чекаємо огляд') || s.includes('очікуємо огляд')) return 2;
       if (s.includes('листуван')) return 3;
       if (s.includes('написали')) return 4;
       if (s === 'відмова' || s.includes('відмов')) return 5;
-      return 6; // Будь-які інші або нові статуси — внизу.
+      return 6;
     };
+
     const starRating = apartment => Math.max(0, Math.min(5, Number(apartment.priority) || 0));
     const newestFirst = (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+
     filtered.sort((a, b) => {
       const stateA = getViewingState(a, nowMs);
       const stateB = getViewingState(b, nowMs);
       const liveA = stateA && isLiveViewingPhase(stateA.phase);
       const liveB = stateB && isLiveViewingPhase(stateB.phase);
 
-      // Активні стани огляду завжди пріоритет №1 і йдуть у порядку: в дорозі -> зараз йде оглядка -> в дорозі додому.
       if (liveA && !liveB) return -1;
       if (!liveA && liveB) return 1;
       if (liveA && liveB) {
@@ -823,14 +1405,12 @@
         if (stateA.startMs !== stateB.startMs) return stateA.startMs - stateB.startMs;
       }
 
-      // Для апартаментів із запланованою оглядкою сортування за датою оглядки: що ближче, то вище.
       const hasViewA = stateA && !Number.isNaN(stateA.startMs);
       const hasViewB = stateB && !Number.isNaN(stateB.startMs);
       if (hasViewA && hasViewB && stateA.startMs !== stateB.startMs) {
         return stateA.startMs - stateB.startMs;
       }
 
-      // Обране сортування для решти випадків.
       let primary = 0;
       if (sort === 'priceAsc') primary = Number(a.price) - Number(b.price);
       else if (sort === 'priceDesc') primary = Number(b.price) - Number(a.price);
@@ -847,47 +1427,22 @@
       }
       return newestFirst(a, b);
     });
+
     $('statTotal').textContent = apartments.length;
-    $('statActive').textContent = apartments.filter(a => !['Зняли','Відмова'].includes(a.status)).length;
+    $('statActive').textContent = apartments.filter(a => !['Зняли', 'Відмова'].includes(a.status)).length;
     const priced = apartments.filter(a => Number(a.price) > 0);
-    $('statPrice').textContent = priced.length ? '€' + money(priced.reduce((s,a)=>s+Number(a.price),0)/priced.length) : '—';
+    $('statPrice').textContent = priced.length ? '€' + money(priced.reduce((s, a) => s + Number(a.price), 0) / priced.length) : '—';
     $('listMeta').textContent = `Показано ${filtered.length} з ${apartments.length}`;
     $('emptyState').classList.toggle('hidden', filtered.length !== 0);
-    $('apartmentList').innerHTML = filtered.map(a => {
-      const badge = statusStyles[a.status] || 'bg-slate-100 text-slate-600';
-      const phone = a.phone ? `<a class="font-medium text-indigo-600 hover:underline dark:text-indigo-300" href="tel:${escapeHtml(a.phone)}">${escapeHtml(a.phone)}</a>` : '<span class="text-slate-400">Не вказано</span>';
-      const reason = a.status === 'Відмова' && a.reason ? `<div class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"><b>Причина:</b> ${escapeHtml(a.reason)}</div>` : '';
-      const rating = Math.max(0, Math.min(5, Number(a.priority) || 0));
-      const priorityBadge = rating > 0 ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300" title="Пріоритетна квартира: ${rating}/5">★ ${rating}/5 · Пріоритетна</span>` : '';
-const vState = getViewingState(a, nowMs);
-      const vLive = vState && isLiveViewingPhase(vState.phase);
-      const vPast = vState && vState.phase === 'past_unclosed';
-      const vCardClass = vLive ? 'viewing-live-card ' : (vPast ? 'viewing-past-card ' : '');
-      const vBadge = vState && vState.label ? `<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${vState.badgeClass} ${vLive ? 'viewing-live-badge' : ''}">${escapeHtml(vState.label)}</span>` : '';
-      return `<article data-apartment-id="${escapeHtml(a.id)}" class="${a.id === highlightedApartmentId ? 'new-apartment-highlight ' : ''}${vCardClass}print-card flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900/85">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge}">${escapeHtml(a.status || 'Написали')}</span>${vBadge}<span class="text-xs text-slate-400">${escapeHtml(a.area)} м²</span>${priorityBadge}</div>
-          <h3 class="text-lg font-bold tracking-tight">${escapeHtml(a.address)}</h3></div>
-          <div class="text-right"><div class="text-xl font-bold tracking-tight">€${money(a.price)}</div><div class="text-[11px] text-slate-400">на місяць</div></div>
-        </div>
-        <div class="mt-4 grid gap-3 border-y border-slate-100 py-3 text-sm dark:border-slate-800 sm:grid-cols-2">
-          <div><div class="mb-1 text-[11px] uppercase tracking-wider text-slate-400">Контакт</div>${phone}</div>
-          <div><div class="mb-1 text-[11px] uppercase tracking-wider text-slate-400">Звільняється</div><div>${escapeHtml(a.available || 'Не вказано')}</div></div>
-        </div>
-        ${a.viewingAt ? `<div class="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-sm dark:border-indigo-500/20 dark:bg-indigo-500/5"><div class="font-semibold text-indigo-900 dark:text-indigo-200">▦ Огляд: ${escapeHtml(formatDateTime(a.viewingAt))}</div><div class="mt-1 text-xs text-indigo-800/80 dark:text-indigo-300/80">Виїзд ${escapeHtml(formatTime(addMinutes(new Date(a.viewingAt), -Number(a.travelMinutes || 0))))} · огляд 30 хв · вдома ${escapeHtml(formatTime(addMinutes(new Date(a.viewingAt), 30 + Number(a.travelMinutes || 0))))} · дорога ${escapeHtml(a.travelMinutes || 0)} хв в один бік</div></div>` : ''}
-        ${a.notes ? `<p class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(a.notes)}</p>` : ''}
-        ${reason}
-        <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-          <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-300">Відкрити оголошення <span>↗</span></a>
-          <div class="flex flex-wrap gap-2 no-print"><button data-message="${escapeHtml(a.id)}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-200">Повідомлення</button><button data-edit="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Редагувати</button><button data-status="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Статус</button></div>
-        </div>
-      </article>`;
-    }).join('');
+
+    $('apartmentList').innerHTML = filtered.map(a => buildCardHtml(a, nowMs, skin)).join('');
+
     $('apartmentList').querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEdit(btn.dataset.edit)));
     $('apartmentList').querySelectorAll('[data-status]').forEach(btn => btn.addEventListener('click', () => quickStatus(btn.dataset.status)));
     $('apartmentList').querySelectorAll('[data-message]').forEach(btn => {
       btn.addEventListener('click', () => handleApartmentMessage(btn.dataset.message));
     });
+
     if (highlightedApartmentId) {
       const targetId = highlightedApartmentId;
       highlightedApartmentId = null;
@@ -896,69 +1451,85 @@ const vState = getViewingState(a, nowMs);
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     }
+
     if (!$('calendarView').classList.contains('hidden')) renderCalendar();
   }
+
   function openModal() {
     $('modal').classList.remove('hidden');
-    updateDuplicateWarning(); $('modal').classList.add('flex');
+    updateDuplicateWarning();
+    $('modal').classList.add('flex');
     document.body.style.overflow = 'hidden';
   }
+
   function closeModal() {
-    $('modal').classList.add('hidden'); $('modal').classList.remove('flex');
+    $('modal').classList.add('hidden');
+    $('modal').classList.remove('flex');
     document.body.style.overflow = '';
   }
+
   const PRIORITY_TEXT = ['Можна жити, без захвату', 'Непоганий варіант', 'Добрий', 'Дуже добрий', 'Чудовий', 'Майже недосяжний ідеал'];
-const picker = $('priorityPicker');
-picker.innerHTML = [1,2,3,4,5].map(n => `
-  <button type="button" class="star-btn" data-rating="${n}" style="--i:${n - 1}" aria-label="Оцінка ${n} з 5">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.15l-5.62 2.97 1.07-6.27L2.9 9.4l6.3-.9z"/></svg>
-  </button>`).join('');
-const stars = [...picker.children];
+  const picker = $('priorityPicker');
+  picker.innerHTML = [1, 2, 3, 4, 5].map(n => `
+    <button type="button" class="star-btn" data-rating="${n}" style="--i:${n - 1}" aria-label="Оцінка ${n} з 5">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.55 4.45 1.07 6.27L12 17.15l-5.62 2.97 1.07-6.27L2.9 9.4l6.3-.9z"/></svg>
+    </button>`).join('');
+  const stars = [...picker.children];
 
-function paintStars(hover = 0) {
-  const rating = Number($('priority').value);
-  stars.forEach((btn, i) => {
-    const n = i + 1;
-    btn.classList.toggle('is-on', n <= rating);
-    btn.classList.toggle('is-hover', n <= hover);
-    btn.classList.toggle('is-dim', hover > 0 && n > hover && n <= rating);
-    btn.setAttribute('aria-pressed', n === rating);
-  });
-  $('priorityText').textContent = PRIORITY_TEXT[hover || rating];
-}
-function setPriority(value) {
-  $('priority').value = Math.max(0, Math.min(5, Number(value) || 0));
-  stars.forEach(btn => btn.classList.remove('pop'));
-  paintStars();
-}
-picker.addEventListener('click', e => {
-  const btn = e.target.closest('.star-btn');
-  if (!btn) return;
-  const n = Number(btn.dataset.rating);
-  const next = n === Number($('priority').value) ? 0 : n;
-  setPriority(next);
-  void picker.offsetWidth; // перезапуск анімації
-  stars.slice(0, next).forEach(s => s.classList.add('pop'));
-});
-picker.addEventListener('pointerover', e => {
-  const btn = e.target.closest('.star-btn');
-  if (btn && e.pointerType === 'mouse') paintStars(Number(btn.dataset.rating));
-});
-picker.addEventListener('pointerleave', () => paintStars());
-picker.addEventListener('focusin', e => {
-  if (e.target.matches(':focus-visible')) paintStars(Number(e.target.dataset.rating));
-});
-picker.addEventListener('focusout', () => paintStars());
-  function resetForm() {
-    $('apartmentForm').reset(); $('editId').value = ''; $('status').value = STATUSES[0]; $('available').value = 'Одразу'; setPriority(0);
-    $('modalTitle').textContent = 'Нова квартира'; $('deleteBtn').classList.add('hidden');
-    $('reasonWrap').classList.add('hidden'); $('travelMinutes').value = 30; $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
+  function paintStars(hover = 0) {
+    const rating = Number($('priority').value);
+    stars.forEach((btn, i) => {
+      const n = i + 1;
+      btn.classList.toggle('is-on', n <= rating);
+      btn.classList.toggle('is-hover', n <= hover);
+      btn.classList.toggle('is-dim', hover > 0 && n > hover && n <= rating);
+      btn.setAttribute('aria-pressed', n === rating);
+    });
+    $('priorityText').textContent = PRIORITY_TEXT[hover || rating];
   }
-  function updateReason() { $('reasonWrap').classList.toggle('hidden', $('status').value !== 'Відмова'); }
 
+  function setPriority(value) {
+    $('priority').value = Math.max(0, Math.min(5, Number(value) || 0));
+    stars.forEach(btn => btn.classList.remove('pop'));
+    paintStars();
+  }
 
+  picker.addEventListener('click', e => {
+    const btn = e.target.closest('.star-btn');
+    if (!btn) return;
+    const n = Number(btn.dataset.rating);
+    const next = n === Number($('priority').value) ? 0 : n;
+    setPriority(next);
+    void picker.offsetWidth;
+    stars.slice(0, next).forEach(s => s.classList.add('pop'));
+  });
+  picker.addEventListener('pointerover', e => {
+    const btn = e.target.closest('.star-btn');
+    if (btn && e.pointerType === 'mouse') paintStars(Number(btn.dataset.rating));
+  });
+  picker.addEventListener('pointerleave', () => paintStars());
+  picker.addEventListener('focusin', e => {
+    if (e.target.matches(':focus-visible')) paintStars(Number(e.target.dataset.rating));
+  });
+  picker.addEventListener('focusout', () => paintStars());
 
-  // flatbase_whatsapp_local_only_v5
+  function resetForm() {
+    $('apartmentForm').reset();
+    $('editId').value = '';
+    $('status').value = STATUSES[0];
+    $('available').value = 'Одразу';
+    setPriority(0);
+    $('modalTitle').textContent = 'Нова квартира';
+    $('deleteBtn').classList.add('hidden');
+    $('reasonWrap').classList.add('hidden');
+    $('travelMinutes').value = 30;
+    $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
+  }
+
+  function updateReason() {
+    $('reasonWrap').classList.toggle('hidden', $('status').value !== 'Відмова');
+  }
+
   const WHATSAPP_MODE_KEY = 'flatbase_whatsapp_mode_v1';
 
   function isWhatsappModeEnabled() {
@@ -974,26 +1545,14 @@ picker.addEventListener('focusout', () => paintStars());
     const original = String(value).trim();
     const hasPlus = original.startsWith('+');
     const digits = original.replace(/\D/g, '');
-
     if (!digits) return '';
-
-    if (digits.startsWith('0') && digits.length === 10) {
-      return '+421' + digits.slice(1);
-    }
-
-    if (digits.startsWith('421') && digits.length === 12) {
-      return '+' + digits;
-    }
-
-    if (hasPlus && digits.startsWith('421')) {
-      return '+' + digits;
-    }
-
+    if (digits.startsWith('0') && digits.length === 10) return '+421' + digits.slice(1);
+    if (digits.startsWith('421') && digits.length === 12) return '+' + digits;
+    if (hasPlus && digits.startsWith('421')) return '+' + digits;
     return original;
   }
 
   function getApartmentMessageLocation(address = '') {
-    // flatbase_district_locative_no_street_v1
     const raw = String(address).trim();
     if (!raw) return 'na adrese';
 
@@ -1040,14 +1599,12 @@ picker.addEventListener('focusout', () => paintStars());
     const parts = raw.split(',').map(p => p.trim()).filter(Boolean);
     const hasComma = raw.includes(',');
 
-    // Якщо немає коми — перевіряємо весь рядок (наприклад, "Bratislava - Dúbravka" або "Dúbravka").
     if (!hasComma) {
       const matchedDistrict = findDistrictInText(raw);
       if (matchedDistrict) return matchedDistrict;
       return 'na ' + raw;
     }
 
-    // Якщо кома є, але після неї лише "Bratislava" або дубль району (без назви вулиці), теж підставляємо район.
     const firstPart = parts[0] || '';
     const restPart = parts.slice(1).join(', ');
     const restCleaned = cleanPhrase(restPart).replace(/\bbratislava\b/gi, '').trim();
@@ -1058,11 +1615,6 @@ picker.addEventListener('focusout', () => paintStars());
       return matchedInFirst || matchedInRest;
     }
 
-    if (matchedInFirst && !restCleaned) {
-      return matchedInFirst;
-    }
-
-    // Якщо вказана вулиця — не вигадуємо відмінювання вулиці.
     return 'na ' + (firstPart || raw);
   }
 
@@ -1079,19 +1631,10 @@ picker.addEventListener('focusout', () => paintStars());
   function updateWhatsappModeButton() {
     const button = $('whatsappModeBtn');
     if (!button) return;
-
     const enabled = isWhatsappModeEnabled();
-    button.textContent = enabled ? 'WhatsApp: УВІМКНЕНО' : 'WhatsApp: ВИМКНЕНО';
+    button.textContent = enabled ? 'WA: ON' : 'WA: OFF';
     button.setAttribute('aria-pressed', String(enabled));
-    button.title = enabled
-      ? 'Увімкнено локально: відкривати WhatsApp із готовим повідомленням'
-      : 'Вимкнено локально: лише копіювати текст';
-
-    button.classList.toggle('bg-green-50', enabled);
-    button.classList.toggle('text-green-700', enabled);
-    button.classList.toggle('border-green-300', enabled);
-    button.classList.toggle('dark:bg-green-500/10', enabled);
-    button.classList.toggle('dark:text-green-300', enabled);
+    button.classList.toggle('themed-accent', enabled);
   }
 
   async function copyApartmentMessageLocal(message) {
@@ -1114,24 +1657,17 @@ picker.addEventListener('focusout', () => paintStars());
   async function handleApartmentMessage(id) {
     const apartment = apartments.find(a => a.id === id);
     if (!apartment) return;
-
     const message = buildApartmentMessage(apartment);
 
     if (isWhatsappModeEnabled()) {
       const normalized = normalizeSlovakPhone(apartment.phone || '');
       const phone = normalized.replace(/\D/g, '');
-
       if (phone.length < 9) {
         toast('У цієї квартири немає коректного номера телефону.');
         return;
       }
-
-      window.open(
-        'https://wa.me/' + phone + '?text=' + encodeURIComponent(message),
-        '_blank',
-        'noopener'
-      );
-      toast('Повідомлення підготовлено у WhatsApp. Перевір його перед надсиланням.');
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+      toast('WhatsApp відкрито з чернеткою повідомлення.');
       return;
     }
 
@@ -1150,12 +1686,11 @@ picker.addEventListener('focusout', () => paintStars());
   $('whatsappModeBtn').addEventListener('click', () => {
     const next = !isWhatsappModeEnabled();
     setWhatsappModeEnabled(next);
-    toast(next ? 'Локальний режим WhatsApp увімкнено.' : 'Локальний режим копіювання увімкнено.');
+    toast(next ? 'Режим WhatsApp увімкнено.' : 'Режим копіювання увімкнено.');
   });
 
   updateWhatsappModeButton();
 
-  // flatbase_portals_and_duplicate_warn_v1
   function normalizePhoneDigitsForCompare(value = '') {
     const normalized = normalizeSlovakPhone(value);
     const digits = normalized.replace(/\D/g, '');
@@ -1166,40 +1701,27 @@ picker.addEventListener('focusout', () => paintStars());
   }
 
   function normalizeExactAddressForCompare(value = '') {
-    return String(value)
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ');
+    return String(value).trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
   function findDuplicateApartment() {
     const currentId = $('editId')?.value || '';
     const rawAddress = $('address')?.value || '';
     const rawPhone = $('phone')?.value || '';
-
     const exactAddress = normalizeExactAddressForCompare(rawAddress);
     const phoneDigits = normalizePhoneDigitsForCompare(rawPhone);
-
     if (!exactAddress && phoneDigits.length < 9) return null;
 
     for (const apt of apartments) {
       if (!apt || apt.id === currentId) continue;
-
       const aptAddress = normalizeExactAddressForCompare(apt.address || '');
       const aptPhone = normalizePhoneDigitsForCompare(apt.phone || '');
-
       const addressMatch = exactAddress && aptAddress && exactAddress === aptAddress;
       const phoneMatch = phoneDigits.length >= 9 && aptPhone && phoneDigits === aptPhone;
-
       if (addressMatch || phoneMatch) {
-        return {
-          apartment: apt,
-          addressMatch,
-          phoneMatch
-        };
+        return { apartment: apt, addressMatch, phoneMatch };
       }
     }
-
     return null;
   }
 
@@ -1228,7 +1750,7 @@ picker.addEventListener('focusout', () => paintStars());
       apartment.status ? '(' + apartment.status + ')' : ''
     ].filter(Boolean).join(' · ');
 
-    textEl.textContent = 'Збіг: ' + reasons.join(' та ') + '. Існуючий запис: ' + details + '. Можеш переглянути його або все одно зберегти новий.';
+    textEl.textContent = 'Збіг: ' + reasons.join(' та ') + '. Існуючий запис: ' + details + '.';
 
     if (apartment.url) {
       linkEl.href = apartment.url;
@@ -1248,42 +1770,66 @@ picker.addEventListener('focusout', () => paintStars());
 
   $('duplicateOpenCard').addEventListener('click', () => {
     const targetId = $('duplicateOpenCard').dataset.targetId;
-    if (!targetId) return;
-    if (typeof openEdit === 'function') {
-      openEdit(targetId);
-    }
+    if (targetId && typeof openEdit === 'function') openEdit(targetId);
   });
 
   function openNew() { resetForm(); openModal(); }
+
   function openEdit(id) {
-    const a = apartments.find(x => x.id === id); if (!a) return;
+    const a = apartments.find(x => x.id === id);
+    if (!a) return;
     resetForm();
-    $('editId').value = a.id; $('url').value = a.url || ''; $('address').value = a.address || '';
-    $('area').value = a.area || ''; $('price').value = a.price || ''; $('phone').value = a.phone || '';
-    $('status').value = a.status || STATUSES[0]; $('available').value = a.available || 'Одразу'; setPriority(a.priority || 0);
-    $('reason').value = a.reason || ''; $('notes').value = a.notes || '';
-    $('viewingAt').value = a.viewingAt || ''; $('travelMinutes').value = a.travelMinutes ?? 30; updateViewingPreview();
-    $('modalTitle').textContent = 'Редагувати квартиру'; $('deleteBtn').classList.remove('hidden');
-    updateReason(); openModal();
+    $('editId').value = a.id;
+    $('url').value = a.url || '';
+    $('address').value = a.address || '';
+    $('area').value = a.area || '';
+    $('price').value = a.price || '';
+    $('phone').value = a.phone || '';
+    $('status').value = a.status || STATUSES[0];
+    $('available').value = a.available || 'Одразу';
+    setPriority(a.priority || 0);
+    $('reason').value = a.reason || '';
+    $('notes').value = a.notes || '';
+    $('viewingAt').value = a.viewingAt || '';
+    $('travelMinutes').value = a.travelMinutes ?? 30;
+    updateViewingPreview();
+    $('modalTitle').textContent = 'Редагувати квартиру';
+    $('deleteBtn').classList.remove('hidden');
+    updateReason();
+    openModal();
   }
+
   function quickStatus(id) {
-    const a = apartments.find(x => x.id === id); if (!a) return;
+    const a = apartments.find(x => x.id === id);
+    if (!a) return;
     const next = STATUSES[(STATUSES.indexOf(a.status) + 1 + STATUSES.length) % STATUSES.length];
-    a.status = next; a.statusChangedAt = new Date().toISOString(); saveData(); toast('Статус: ' + next);
+    a.status = next;
+    a.statusChangedAt = new Date().toISOString();
+    saveData();
+    toast('Статус: ' + next);
   }
+
   $('apartmentForm').addEventListener('submit', e => {
     e.preventDefault();
     const id = $('editId').value;
     const record = {
       id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
-      url: $('url').value.trim(), address: $('address').value.trim(),
-      area: Number($('area').value), price: Number($('price').value),
-      phone: normalizeSlovakPhone($('phone').value), status: $('status').value,
-      available: $('available').value.trim(), priority: Math.max(0, Math.min(5, Number($('priority').value) || 0)), reason: $('reason').value.trim(),
-      viewingAt: $('viewingAt').value, travelMinutes: $('viewingAt').value ? Math.max(0, Number($('travelMinutes').value) || 0) : null,
-      notes: $('notes').value.trim(), createdAt: id ? (apartments.find(a=>a.id===id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+      url: $('url').value.trim(),
+      address: $('address').value.trim(),
+      area: Number($('area').value),
+      price: Number($('price').value),
+      phone: normalizeSlovakPhone($('phone').value),
+      status: $('status').value,
+      available: $('available').value.trim(),
+      priority: Math.max(0, Math.min(5, Number($('priority').value) || 0)),
+      reason: $('reason').value.trim(),
+      viewingAt: $('viewingAt').value,
+      travelMinutes: $('viewingAt').value ? Math.max(0, Number($('travelMinutes').value) || 0) : null,
+      notes: $('notes').value.trim(),
+      createdAt: id ? (apartments.find(a => a.id === id)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+
     if (record.viewingAt && ['Написали', 'В процесі листування'].includes(record.status)) {
       record.status = VIEWING_WAIT_STATUS;
     }
@@ -1294,129 +1840,182 @@ picker.addEventListener('focusout', () => paintStars());
         record.status = VIEWING_DONE_STATUS;
       }
     }
+
     const prev = apartments.find(a => a.id === id);
     record.statusChangedAt = prev && prev.status === record.status
-      ? (prev.statusChangedAt || prev.createdAt) : record.updatedAt;
-    if (id) apartments = apartments.map(a => a.id === id ? record : a); else { apartments.unshift(record); highlightedApartmentId = record.id; }
-    saveData(); closeModal(); toast('Зміни збережено локально. Натисни «Опублікувати», коли будеш готовий.');
+      ? (prev.statusChangedAt || prev.createdAt)
+      : record.updatedAt;
+
+    if (id) {
+      apartments = apartments.map(a => a.id === id ? record : a);
+    } else {
+      apartments.unshift(record);
+      highlightedApartmentId = record.id;
+    }
+
+    saveData();
+    closeModal();
+    toast('Зміни збережено локально.');
   });
+
   $('deleteBtn').addEventListener('click', () => {
-    const id = $('editId').value; if (!id || !confirm('Видалити цю квартиру з бази?')) return;
-    apartments = apartments.filter(a => a.id !== id); saveData(); closeModal(); toast('Запис видалено');
+    const id = $('editId').value;
+    if (!id || !confirm('Видалити цю квартиру з бази?')) return;
+    apartments = apartments.filter(a => a.id !== id);
+    saveData();
+    closeModal();
+    toast('Запис видалено');
   });
+
   function addMinutes(date, minutes) { return new Date(date.getTime() + minutes * 60000); }
-  function formatTime(date) { return date.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'}); }
+  function formatTime(date) { return date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
   function formatDateTime(value) {
     const d = new Date(value);
-    return d.toLocaleString('uk-UA', {day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    return d.toLocaleString('uk-UA', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
+
   function updateViewingPreview() {
     const value = $('viewingAt').value;
-    if (!value) { $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок."; return; }
+    if (!value) {
+      $('viewingPreview').textContent = "Вкажи дату, час і тривалість дороги — тут з'явиться розрахунок.";
+      return;
+    }
     const start = new Date(value);
     if (Number.isNaN(start.getTime())) return;
     const travel = Math.max(0, Number($('travelMinutes').value) || 0);
     const leave = addMinutes(start, -travel);
     const home = addMinutes(start, 30 + travel);
-    $('viewingPreview').innerHTML = `<b>Виїзд:</b> ${formatTime(leave)} → <b>огляд:</b> ${formatTime(start)}–${formatTime(addMinutes(start,30))} → <b>вдома:</b> ${formatTime(home)}. У календарі буде зайнятий весь цей проміжок.`;
+    $('viewingPreview').innerHTML = `<b>Виїзд:</b> ${formatTime(leave)} → <b>огляд:</b> ${formatTime(start)}–${formatTime(addMinutes(start, 30))} → <b>вдома:</b> ${formatTime(home)}.`;
   }
+
   function getCalendarEvents() {
     return apartments
       .filter(a => a.viewingAt && !Number.isNaN(new Date(a.viewingAt).getTime()))
-      .sort((a,b) => new Date(a.viewingAt) - new Date(b.viewingAt));
+      .sort((a, b) => new Date(a.viewingAt) - new Date(b.viewingAt));
   }
-  function eventCard(a, compact=false) {
-    const start = new Date(a.viewingAt), travel = Math.max(0, Number(a.travelMinutes)||0);
-    const leave = addMinutes(start, -travel), end = addMinutes(start, 30), home = addMinutes(end, travel);
-    return `<button data-calendar-edit="${escapeHtml(a.id)}" class="${compact ? 'block w-full' : 'w-full text-left'} rounded-xl border border-indigo-200 bg-indigo-50 p-2.5 text-left hover:bg-indigo-100 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20">
-      <div class="flex flex-wrap items-center justify-between gap-1"><span class="text-xs font-bold text-indigo-800 dark:text-indigo-200">${formatTime(leave)}–${formatTime(home)}</span><span class="text-[10px] font-medium text-indigo-600 dark:text-indigo-300">${travel * 2 + 30} хв</span></div>
-      <div class="mt-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(a.address)}</div>
-      <div class="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">Виїзд ${formatTime(leave)} · огляд ${formatTime(start)}–${formatTime(end)} · додому ${formatTime(home)}</div>
+
+  function eventCard(a, compact = false) {
+    const start = new Date(a.viewingAt);
+    const travel = Math.max(0, Number(a.travelMinutes) || 0);
+    const leave = addMinutes(start, -travel);
+    const end = addMinutes(start, 30);
+    const home = addMinutes(end, travel);
+    return `<button data-calendar-edit="${escapeHtml(a.id)}" class="${compact ? 'block w-full' : 'w-full text-left'} themed-subbox p-2.5 text-left">
+      <div class="flex flex-wrap items-center justify-between gap-1"><span class="text-xs font-black">${formatTime(leave)}–${formatTime(home)}</span><span class="themed-muted text-[10px] font-bold">${travel * 2 + 30} хв</span></div>
+      <div class="mt-1 truncate text-xs font-black">${escapeHtml(a.address)}</div>
+      <div class="themed-muted mt-1 text-[10px]">Виїзд ${formatTime(leave)} · огляд ${formatTime(start)}–${formatTime(end)} · вдома ${formatTime(home)}</div>
     </button>`;
   }
+
   function startOfWeek(date) {
     const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return d;
   }
+
   function renderCalendar() {
     const events = getCalendarEvents();
     const todayKey = dateKey(new Date());
     const grid = $('calendarGrid');
     document.querySelectorAll('[data-calendar-mode]').forEach(btn => {
       const active = btn.dataset.calendarMode === calendarMode;
-      btn.className = `calendar-mode rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'}`;
+      btn.className = `calendar-mode px-3 py-1.5 text-xs font-black uppercase ${active ? 'themed-accent' : ''}`;
     });
 
     let periodStart, periodEnd, label;
     if (calendarMode === 'month') {
       periodStart = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
-      periodEnd = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth()+1, 1);
-      label = calendarCursor.toLocaleDateString('uk-UA', {month:'long', year:'numeric'});
-      const offset = (periodStart.getDay()+6)%7;
-      const days = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth()+1, 0).getDate();
-      let html = `<div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(d=>`<div class="py-3">${d}</div>`).join('')}</div><div class="grid grid-cols-7">`;
-      for (let i=0;i<offset;i++) html += `<div class="min-h-28 border-b border-r border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/20"></div>`;
-      for (let day=1;day<=days;day++) {
-        const date = new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),day), key=dateKey(date);
-        const dayEvents = events.filter(a=>dateKey(new Date(a.viewingAt))===key);
-        html += `<div class="min-h-28 border-b border-r border-slate-100 p-1.5 dark:border-slate-800 sm:p-2 ${key===todayKey?'bg-indigo-50/60 dark:bg-indigo-500/5':''}"><div class="mb-2 flex justify-end"><span class="grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${key===todayKey?'bg-indigo-600 text-white':'text-slate-500 dark:text-slate-400'}">${day}</span></div><div class="space-y-1.5">${dayEvents.map(a=>`<button data-calendar-edit="${escapeHtml(a.id)}" class="block w-full rounded-md bg-indigo-100 px-1.5 py-1 text-left text-[10px] font-semibold text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25"><span class="block truncate">${formatTime(addMinutes(new Date(a.viewingAt),-Number(a.travelMinutes||0)))}–${formatTime(addMinutes(new Date(a.viewingAt),30+Number(a.travelMinutes||0)))}</span><span class="block truncate">${escapeHtml(a.address)}</span></button>`).join('')}</div></div>`;
+      periodEnd = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+      label = calendarCursor.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' });
+      const offset = (periodStart.getDay() + 6) % 7;
+      const days = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 0).getDate();
+      let html = `<div class="themed-subbox grid grid-cols-7 border-b text-center text-[11px] font-black uppercase">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'].map(d => `<div class="py-2.5">${d}</div>`).join('')}</div><div class="grid grid-cols-7">`;
+      for (let i = 0; i < offset; i++) html += `<div class="min-h-28 border-b border-r border-current/15 opacity-40"></div>`;
+      for (let day = 1; day <= days; day++) {
+        const date = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), day);
+        const key = dateKey(date);
+        const dayEvents = events.filter(a => dateKey(new Date(a.viewingAt)) === key);
+        html += `<div class="min-h-28 border-b border-r border-current/15 p-1.5 sm:p-2"><div class="mb-2 flex justify-end"><span class="grid h-6 w-6 place-items-center text-xs font-black ${key === todayKey ? 'themed-accent' : ''}">${day}</span></div><div class="space-y-1.5">${dayEvents.map(a => `<button data-calendar-edit="${escapeHtml(a.id)}" class="themed-accent block w-full px-1.5 py-1 text-left text-[10px] font-bold"><span class="block truncate">${formatTime(addMinutes(new Date(a.viewingAt), -Number(a.travelMinutes || 0)))}–${formatTime(addMinutes(new Date(a.viewingAt), 30 + Number(a.travelMinutes || 0)))}</span><span class="block truncate">${escapeHtml(a.address)}</span></button>`).join('')}</div></div>`;
       }
-      const total=offset+days;
-      for(let i=total;i<Math.ceil(total/7)*7;i++) html += `<div class="min-h-28 border-b border-r border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/20"></div>`;
+      const total = offset + days;
+      for (let i = total; i < Math.ceil(total / 7) * 7; i++) html += `<div class="min-h-28 border-b border-r border-current/15 opacity-40"></div>`;
       grid.innerHTML = html + '</div>';
     } else if (calendarMode === 'week') {
       periodStart = startOfWeek(calendarCursor);
-      periodEnd = new Date(periodStart); periodEnd.setDate(periodEnd.getDate()+7);
-      const last = new Date(periodEnd); last.setDate(last.getDate()-1);
-      label = `${periodStart.toLocaleDateString('uk-UA',{day:'numeric',month:'short'})} – ${last.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})}`;
-      let html = '<div class="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 sm:grid-cols-2 lg:grid-cols-7 lg:divide-x lg:divide-y-0">';
-      for(let i=0;i<7;i++) {
-        const date=new Date(periodStart); date.setDate(date.getDate()+i); const key=dateKey(date);
-        const dayEvents=events.filter(a=>dateKey(new Date(a.viewingAt))===key);
-        html += `<div class="min-h-36 p-3 ${key===todayKey?'bg-indigo-50/50 dark:bg-indigo-500/5':''}"><div class="mb-3 flex items-center justify-between"><span class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">${date.toLocaleDateString('uk-UA',{weekday:'short'})}</span><span class="text-sm font-bold ${key===todayKey?'text-indigo-600 dark:text-indigo-300':'text-slate-800 dark:text-slate-100'}">${date.getDate()} ${date.toLocaleDateString('uk-UA',{month:'short'})}</span></div><div class="space-y-2">${dayEvents.length?dayEvents.map(a=>eventCard(a,true)).join(''):'<div class="text-xs text-slate-400">Немає оглядок</div>'}</div></div>`;
+      periodEnd = new Date(periodStart);
+      periodEnd.setDate(periodEnd.getDate() + 7);
+      const last = new Date(periodEnd);
+      last.setDate(last.getDate() - 1);
+      label = `${periodStart.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })} – ${last.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+      let html = '<div class="grid grid-cols-1 divide-y divide-current/15 sm:grid-cols-2 lg:grid-cols-7 lg:divide-x lg:divide-y-0">';
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(periodStart);
+        date.setDate(date.getDate() + i);
+        const key = dateKey(date);
+        const dayEvents = events.filter(a => dateKey(new Date(a.viewingAt)) === key);
+        html += `<div class="min-h-36 p-3"><div class="mb-3 flex items-center justify-between"><span class="themed-muted text-[11px] font-black uppercase">${date.toLocaleDateString('uk-UA', { weekday: 'short' })}</span><span class="text-xs font-black ${key === todayKey ? 'themed-accent px-1.5 py-0.5' : ''}">${date.getDate()} ${date.toLocaleDateString('uk-UA', { month: 'short' })}</span></div><div class="space-y-2">${dayEvents.length ? dayEvents.map(a => eventCard(a, true)).join('') : '<div class="themed-muted text-xs">Немає</div>'}</div></div>`;
       }
-      grid.innerHTML=html+'</div>';
+      grid.innerHTML = html + '</div>';
     } else {
-      periodStart = new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),calendarCursor.getDate());
-      periodEnd = new Date(periodStart); periodEnd.setDate(periodEnd.getDate()+1);
-      label = periodStart.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-      const dayEvents=events.filter(a=>dateKey(new Date(a.viewingAt))===dateKey(periodStart));
-      grid.innerHTML = `<div class="p-4 sm:p-6"><div class="mb-4 flex items-center justify-between"><div class="text-sm font-semibold text-slate-500 dark:text-slate-400">${dayEvents.length} ${dayEvents.length===1?'оглядка':dayEvents.length>1&&dayEvents.length<5?'оглядки':'оглядок'}</div><div class="text-xs text-slate-400">Усі часові блоки з урахуванням дороги</div></div>${dayEvents.length?`<div class="space-y-3">${dayEvents.map(a=>eventCard(a)).join('')}</div>`:'<div class="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-400 dark:border-slate-700">На цей день оглядок не заплановано</div>'}</div>`;
+      periodStart = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), calendarCursor.getDate());
+      periodEnd = new Date(periodStart);
+      periodEnd.setDate(periodEnd.getDate() + 1);
+      label = periodStart.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const dayEvents = events.filter(a => dateKey(new Date(a.viewingAt)) === dateKey(periodStart));
+      grid.innerHTML = `<div class="p-4 sm:p-6"><div class="mb-4 flex items-center justify-between"><div class="text-xs font-black uppercase">${dayEvents.length} оглядок</div><div class="themed-muted text-[11px]">З урахуванням дороги</div></div>${dayEvents.length ? `<div class="space-y-3">${dayEvents.map(a => eventCard(a)).join('')}</div>` : '<div class="themed-muted border border-dashed border-current/30 p-10 text-center text-xs">На цей день оглядок немає</div>'}</div>`;
     }
     $('calendarMonthLabel').textContent = label;
 
-    const periodEvents = events.filter(a => { const d=new Date(a.viewingAt); return d>=periodStart && d<periodEnd; });
+    const periodEvents = events.filter(a => { const d = new Date(a.viewingAt); return d >= periodStart && d < periodEnd; });
     $('calendarEmpty').classList.toggle('hidden', periodEvents.length !== 0);
     $('calendarAgenda').innerHTML = periodEvents.map(a => {
-      const start = new Date(a.viewingAt), travel = Math.max(0,Number(a.travelMinutes)||0);
-      const leave=addMinutes(start,-travel), finish=addMinutes(start,30), home=addMinutes(finish,travel);
-      return `<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">${start.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><h4 class="mt-1 font-bold">${escapeHtml(a.address)}</h4><div class="mt-1 text-sm text-slate-500 dark:text-slate-400">Повний блок: ${formatTime(leave)}–${formatTime(home)}</div></div><button data-agenda-edit="${escapeHtml(a.id)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold dark:border-slate-700">Відкрити квартиру</button></div><div class="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800/70"><div><div class="text-[10px] uppercase text-slate-400">Виїзд</div><div class="font-semibold">${formatTime(leave)}</div><div class="text-[10px] text-slate-400">${travel} хв</div></div><div><div class="text-[10px] uppercase text-slate-400">Огляд</div><div class="font-semibold">${formatTime(start)}–${formatTime(finish)}</div><div class="text-[10px] text-slate-400">30 хв</div></div><div><div class="text-[10px] uppercase text-slate-400">Вдома</div><div class="font-semibold">${formatTime(home)}</div><div class="text-[10px] text-slate-400">${travel} хв назад</div></div></div><div class="mt-2 text-xs text-slate-400">€${money(a.price)} · ${a.area} м²</div></article>`;
+      const start = new Date(a.viewingAt);
+      const travel = Math.max(0, Number(a.travelMinutes) || 0);
+      const leave = addMinutes(start, -travel);
+      const finish = addMinutes(start, 30);
+      const home = addMinutes(finish, travel);
+      return `<article class="themed-box p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div><div class="themed-muted text-[11px] font-black uppercase">${start.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h4 class="mt-1 text-sm font-black">${escapeHtml(a.address)}</h4><div class="themed-muted mt-1 text-xs">Повний блок: ${formatTime(leave)}–${formatTime(home)}</div></div><button data-agenda-edit="${escapeHtml(a.id)}" class="themed-btn themed-subbox px-3 py-1.5 text-xs font-bold uppercase">Відкрити</button></div><div class="themed-subbox mt-3 grid grid-cols-3 gap-2 p-3 text-center"><div><div class="themed-muted text-[10px] font-bold uppercase">Виїзд</div><div class="text-xs font-black">${formatTime(leave)}</div><div class="themed-muted text-[10px]">${travel} хв</div></div><div><div class="themed-muted text-[10px] font-bold uppercase">Огляд</div><div class="text-xs font-black">${formatTime(start)}–${formatTime(finish)}</div><div class="themed-muted text-[10px]">30 хв</div></div><div><div class="themed-muted text-[10px] font-bold uppercase">Вдома</div><div class="text-xs font-black">${formatTime(home)}</div><div class="themed-muted text-[10px]">${travel} хв</div></div></div><div class="mt-2 text-xs font-bold">€${money(a.price)} · ${a.area} м²</div></article>`;
     }).join('');
-    grid.querySelectorAll('[data-calendar-edit]').forEach(btn=>btn.addEventListener('click',()=>openEdit(btn.dataset.calendarEdit)));
-    $('calendarAgenda').querySelectorAll('[data-agenda-edit]').forEach(btn=>btn.addEventListener('click',()=>openEdit(btn.dataset.agendaEdit)));
+
+    grid.querySelectorAll('[data-calendar-edit]').forEach(btn => btn.addEventListener('click', () => openEdit(btn.dataset.calendarEdit)));
+    $('calendarAgenda').querySelectorAll('[data-agenda-edit]').forEach(btn => btn.addEventListener('click', () => openEdit(btn.dataset.agendaEdit)));
   }
-  function dateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   function switchView(view) {
     const calendar = view === 'calendar';
     $('apartmentsView').classList.toggle('hidden', calendar);
     $('calendarView').classList.toggle('hidden', !calendar);
-    $('apartmentsTab').className = calendar ? 'rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' : 'rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white';
-    $('calendarTab').className = calendar ? 'rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white' : 'rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+    $('apartmentsTab').className = calendar
+      ? 'themed-btn themed-subbox px-4 py-2.5 text-xs font-bold uppercase'
+      : 'themed-btn themed-accent px-4 py-2.5 text-xs font-black uppercase';
+    $('calendarTab').className = calendar
+      ? 'themed-btn themed-accent px-4 py-2.5 text-xs font-black uppercase'
+      : 'themed-btn themed-subbox px-4 py-2.5 text-xs font-bold uppercase';
     if (calendar) renderCalendar();
   }
+
   $('apartmentsTab').addEventListener('click', () => switchView('apartments'));
   $('calendarTab').addEventListener('click', () => switchView('calendar'));
-  document.querySelectorAll('[data-calendar-mode]').forEach(btn => btn.addEventListener('click', () => { calendarMode=btn.dataset.calendarMode; renderCalendar(); }));
+  document.querySelectorAll('[data-calendar-mode]').forEach(btn => btn.addEventListener('click', () => {
+    calendarMode = btn.dataset.calendarMode;
+    renderCalendar();
+  }));
+
   function moveCalendar(direction) {
-    if (calendarMode === 'month') calendarCursor.setMonth(calendarCursor.getMonth()+direction);
-    else if (calendarMode === 'week') calendarCursor.setDate(calendarCursor.getDate()+7*direction);
-    else calendarCursor.setDate(calendarCursor.getDate()+direction);
+    if (calendarMode === 'month') calendarCursor.setMonth(calendarCursor.getMonth() + direction);
+    else if (calendarMode === 'week') calendarCursor.setDate(calendarCursor.getDate() + 7 * direction);
+    else calendarCursor.setDate(calendarCursor.getDate() + direction);
     renderCalendar();
   }
+
   $('prevMonth').addEventListener('click', () => moveCalendar(-1));
   $('nextMonth').addEventListener('click', () => moveCalendar(1));
-  $('todayMonth').addEventListener('click', () => { calendarCursor=new Date(); renderCalendar(); });
+  $('todayMonth').addEventListener('click', () => { calendarCursor = new Date(); renderCalendar(); });
+
   $('viewingAt').addEventListener('input', () => {
     updateViewingPreview();
     if ($('viewingAt').value && ['Написали', 'В процесі листування'].includes($('status').value)) {
@@ -1425,7 +2024,11 @@ picker.addEventListener('focusout', () => paintStars());
     }
   });
   $('travelMinutes').addEventListener('input', updateViewingPreview);
-  $('clearViewing').addEventListener('click', () => { $('viewingAt').value=''; $('travelMinutes').value=30; updateViewingPreview(); });
+  $('clearViewing').addEventListener('click', () => {
+    $('viewingAt').value = '';
+    $('travelMinutes').value = 30;
+    updateViewingPreview();
+  });
 
   $('themeBtn').addEventListener('click', () => {
     const dark = !document.documentElement.classList.contains('dark');
@@ -1433,25 +2036,37 @@ picker.addEventListener('focusout', () => paintStars());
     localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
     $('themeIcon').textContent = dark ? '☀' : '☾';
   });
+
   $('exportBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(apartments, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob); const a = document.createElement('a');
-    a.href = url; a.download = `flatbase-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
-    URL.revokeObjectURL(url); toast('Резервну копію підготовлено');
+    const blob = new Blob([JSON.stringify(apartments, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `flatbase-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Резервну копію підготовлено');
   });
+
   $('importFile').addEventListener('change', async e => {
-    const file = e.target.files[0]; if (!file) return;
+    const file = e.target.files[0];
+    if (!file) return;
     try {
       const imported = JSON.parse(await file.text());
       if (!Array.isArray(imported)) throw new Error('Очікується JSON-масив квартир');
       if (!confirm(`Імпортувати ${imported.length} записів? Поточні записи будуть замінені.`)) return;
       apartments = imported
         .filter(a => !a || a.id !== '__flatbase_settings__')
-        .map(a => ({...a, id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()))}));
-      saveData(); toast('Імпорт завершено');
-    } catch(err) { alert('Не вдалося імпортувати файл: ' + err.message); }
-    finally { e.target.value = ''; }
+        .map(a => ({ ...a, id: a.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())) }));
+      saveData();
+      toast('Імпорт завершено');
+    } catch (err) {
+      alert('Не вдалося імпортувати файл: ' + err.message);
+    } finally {
+      e.target.value = '';
+    }
   });
+
   $('searchInput').addEventListener('input', render);
   $('districtFilter').addEventListener('change', render);
   $('statusFilter').addEventListener('change', render);
@@ -1462,30 +2077,50 @@ picker.addEventListener('focusout', () => paintStars());
   $('cancelBtn').addEventListener('click', closeModal);
   $('status').addEventListener('change', updateReason);
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      toggleSkinPopover(false);
+    }
+  });
 
   function openGithubModal() {
     const defaults = githubConfig || inferredGithubConfig || { owner: '', repo: '', branch: 'main', path: 'data/apartments.json', token: '' };
-    $('ghOwner').value = defaults.owner || ''; $('ghRepo').value = defaults.repo || '';
-    $('ghBranch').value = defaults.branch || 'main'; $('ghPath').value = defaults.path || 'data/apartments.json';
+    $('ghOwner').value = defaults.owner || '';
+    $('ghRepo').value = defaults.repo || '';
+    $('ghBranch').value = defaults.branch || 'main';
+    $('ghPath').value = defaults.path || 'data/apartments.json';
     $('ghToken').value = defaults.token || '';
-    $('githubModal').classList.remove('hidden'); $('githubModal').classList.add('flex');
+    $('githubModal').classList.remove('hidden');
+    $('githubModal').classList.add('flex');
   }
-  function closeGithubModal() { $('githubModal').classList.add('hidden'); $('githubModal').classList.remove('flex'); }
+
+  function closeGithubModal() {
+    $('githubModal').classList.add('hidden');
+    $('githubModal').classList.remove('flex');
+  }
+
   $('githubBtn').addEventListener('click', openGithubModal);
   $('closeGithubModal').addEventListener('click', closeGithubModal);
   $('githubModal').addEventListener('click', e => { if (e.target === $('githubModal')) closeGithubModal(); });
+
   $('connectGithub').addEventListener('click', async () => {
     try { await connectGithub(); closeGithubModal(); }
     catch (err) { $('githubHelp').textContent = err.message; setSyncLabel('помилка'); }
   });
+
   $('refreshGithub').addEventListener('click', async () => {
     try { await refreshGithub(); closeGithubModal(); }
     catch (err) { $('githubHelp').textContent = err.message; }
   });
+
   $('publishBtn').addEventListener('click', async () => {
     try {
-      if (!githubConfig || !githubConfig.token) { openGithubModal(); $('githubHelp').textContent = 'Для публікації додай Personal Access Token з дозволом Contents → Read and write, потім натисни «Підключити».'; return; }
+      if (!githubConfig || !githubConfig.token) {
+        openGithubModal();
+        $('githubHelp').textContent = 'Для публікації додай Personal Access Token з дозволом Contents → Read and write.';
+        return;
+      }
       if (!remoteReady) throw new Error('Спочатку підключи GitHub і завантаж спільну базу.');
       if (!hasLocalChanges()) { updatePublishButton(); return; }
       await pushRemote();
@@ -1495,19 +2130,25 @@ picker.addEventListener('focusout', () => paintStars());
       if (remoteConflict) toast('Конфлікт версій: онови базу перед публікацією.');
     }
   });
+
   $('disconnectGithub').addEventListener('click', () => {
-    localStorage.removeItem(GH_CONFIG_KEY); githubConfig = null; remoteReady = false; remoteSha = null; remoteConflict = false; baselineData = null; $('publishBtn').classList.add('hidden');
-    $('ghToken').value = ''; setSyncLabel('не підключено'); closeGithubModal(); toast('GitHub від’єднано');
+    localStorage.removeItem(GH_CONFIG_KEY);
+    githubConfig = null;
+    remoteReady = false;
+    remoteSha = null;
+    remoteConflict = false;
+    baselineData = null;
+    $('publishBtn').classList.add('hidden');
+    $('ghToken').value = '';
+    setSyncLabel('не підключено');
+    closeGithubModal();
+    toast('GitHub від’єднано');
   });
 
   fillStatuses();
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  const dark = savedTheme ? savedTheme === 'dark' : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.classList.toggle('dark', dark); $('themeIcon').textContent = dark ? '☀' : '☾';
-
-  // Початкова база — наданий backup JSON (26 записів).
   expireIgnored(apartments);
-  render();
+  applySkin(localStorage.getItem(SKIN_KEY) || 'brutalist');
+
   if (githubConfig && githubConfig.owner && githubConfig.repo) {
     setSyncLabel('завантаження…');
     fetchRemote().then(remote => {
@@ -1515,7 +2156,8 @@ picker.addEventListener('focusout', () => paintStars());
       render();
       updatePublishButton();
     }).catch(err => {
-      console.error(err); setSyncLabel('офлайн');
+      console.error(err);
+      setSyncLabel('офлайн');
       toast('GitHub недоступний: ' + err.message);
     });
   }
