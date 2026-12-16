@@ -559,24 +559,31 @@
 
           <section class="themed-box mb-4 p-3.5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="themed-muted text-[11px] font-black uppercase tracking-wider">Портали (Братислава · гарсонка / 1–2 кімн. · до 850 € · нові)</div>
+              <!-- flatbase_filters_dubravka_700_30plus_v1 -->
+              <div class="themed-muted text-[11px] font-black uppercase tracking-wider">Портали (Братислава / Dúbravka · до 700 € · 30+ м² · нові)</div>
               <div class="flex flex-wrap items-center gap-2">
-                <a href="https://www.nehnutelnosti.sk/vysledky/bratislava/prenajom?categories=300000&amp;categories=11&amp;categories=12&amp;priceTo=850&amp;order=NEWEST" target="_blank" rel="noopener noreferrer" class="themed-btn themed-accent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase">Nehnuteľnosti.sk ↗</a>
-                <a href="https://reality.bazos.sk/prenajmu/byt/?hledat=&amp;rubriky=reality&amp;hlokalita=81101&amp;humkreis=15&amp;cenaod=&amp;cenado=850&amp;Submit=H%C4%BEada%C5%A5&amp;kitx=ano" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Bazoš.sk ↗</a>
-                <a href="https://www.reality.sk/byty/prenajom/bratislava/?price_to=850" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Reality.sk ↗</a>
-                <a href="https://www.topreality.sk/vyhladavanie-nehnutelnosti.html?form=3&amp;type%5B%5D=101&amp;type%5B%5D=102&amp;type%5B%5D=103&amp;obec=1000000&amp;searchType=string&amp;distance=&amp;q=&amp;cena_od=&amp;cena_do=850&amp;vymera_od=0&amp;vymera_do=0&amp;n_search=search&amp;page=estate&amp;gpsPolygon=" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">TopReality.sk ↗</a>
+                <a href="https://www.nehnutelnosti.sk/vysledky/bratislava/prenajom?categories=300000&amp;categories=11&amp;categories=12&amp;priceTo=700&amp;areaFrom=30&amp;order=NEWEST" target="_blank" rel="noopener noreferrer" class="themed-btn themed-accent inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-black uppercase">Nehnuteľnosti.sk ↗</a>
+                <a href="https://reality.bazos.sk/prenajmu/byt/?hledat=dubravka&amp;rubriky=reality&amp;hlokalita=84101&amp;humkreis=10&amp;cenaod=&amp;cenado=700&amp;Submit=H%C4%BEada%C5%A5&amp;kitx=ano" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Bazoš.sk ↗</a>
+                <a href="https://www.reality.sk/byty/prenajom/bratislava/?price_to=700&amp;area_from=30" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">Reality.sk ↗</a>
+                <a href="https://www.topreality.sk/vyhladavanie-nehnutelnosti.html?form=3&amp;type%5B%5D=101&amp;type%5B%5D=102&amp;type%5B%5D=103&amp;obec=1000000&amp;searchType=string&amp;distance=&amp;q=D%C3%BAbravka&amp;cena_od=&amp;cena_do=700&amp;vymera_od=30&amp;vymera_do=0&amp;n_search=search&amp;page=estate&amp;gpsPolygon=" target="_blank" rel="noopener noreferrer" class="themed-btn themed-subbox inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase">TopReality.sk ↗</a>
               </div>
             </div>
           </section>
 
           <section class="themed-box mb-5 p-3 no-print">
-            <div class="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(170px,220px)_minmax(170px,200px)_190px]">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(180px,1fr)_170px_135px_135px_175px_185px]">
               <div class="relative">
                 <input id="searchInput" class="themed-input focus-ring w-full px-3 py-2.5 text-xs" placeholder="Пошук за адресою, телефоном, примітками...">
               </div>
-              <select id="districtFilter" class="themed-input focus-ring px-3 py-2.5 text-xs" title="Фільтр за районом Братислави">
-                <option value="">Усі райони</option>
+              <select id="districtFilter" class="themed-input focus-ring px-3 py-2.5 text-xs" title="Район Братислави">
+                <option value="dubravka" selected>Dúbravka</option>
               </select>
+              <div>
+                <input id="maxPriceFilter" type="number" min="0" step="10" value="700" class="themed-input focus-ring w-full px-3 py-2.5 text-xs" title="Максимальна ціна, € / міс" placeholder="Макс. ціна €">
+              </div>
+              <div>
+                <input id="minAreaFilter" type="number" min="0" step="1" value="30" class="themed-input focus-ring w-full px-3 py-2.5 text-xs" title="Мінімальна площа, м²" placeholder="Мін. площа м²">
+              </div>
               <select id="statusFilter" class="themed-input focus-ring px-3 py-2.5 text-xs">
                 <option value="">Усі статуси</option>
               </select>
@@ -1195,7 +1202,8 @@
   function fillStatuses() {
     $('status').innerHTML = STATUSES.map(s => `<option>${escapeHtml(s)}</option>`).join('');
     $('statusFilter').innerHTML = '<option value="">Усі статуси</option>' + STATUSES.map(s => `<option>${escapeHtml(s)}</option>`).join('');
-    $('districtFilter').innerHTML = '<option value="">Усі райони</option>' + DISTRICTS.map(d => `<option value="${escapeHtml(d.value)}">${escapeHtml(d.label)}</option>`).join('');
+    $('districtFilter').innerHTML = DISTRICTS.filter(d => d.value === 'dubravka').map(d => `<option value="${escapeHtml(d.value)}" selected>${escapeHtml(d.label)}</option>`).join('');
+    $('districtFilter').value = 'dubravka';
   }
 
   function toast(message) {
@@ -1366,15 +1374,22 @@
     }
 
     const query = $('searchInput').value.trim().toLowerCase();
-    const districtRegex = buildDistrictRegex($('districtFilter').value);
+    const districtValue = $('districtFilter').value || 'dubravka';
+    const districtRegex = buildDistrictRegex(districtValue);
+    const maxPrice = $('maxPriceFilter').value === '' ? null : Number($('maxPriceFilter').value);
+    const minArea = $('minAreaFilter').value === '' ? null : Number($('minAreaFilter').value);
     const status = $('statusFilter').value;
     const sort = $('sortSelect').value;
 
     const filtered = apartments.filter(a => {
       const haystack = [a.address, a.phone, a.notes, a.reason, a.available, a.url].join(' ').toLowerCase();
       const normalizedAddress = normalizeDistrictText(a.address || '');
+      const price = Number(a.price);
+      const area = Number(a.area);
       return (!query || haystack.includes(query))
         && (!districtRegex || districtRegex.test(normalizedAddress))
+        && (maxPrice === null || Number.isNaN(maxPrice) || price <= maxPrice)
+        && (minArea === null || Number.isNaN(minArea) || area >= minArea)
         && (!status || a.status === status);
     });
 
@@ -2069,6 +2084,8 @@
 
   $('searchInput').addEventListener('input', render);
   $('districtFilter').addEventListener('change', render);
+  $('maxPriceFilter').addEventListener('input', render);
+  $('minAreaFilter').addEventListener('input', render);
   $('statusFilter').addEventListener('change', render);
   $('sortSelect').addEventListener('change', render);
   $('addBtn').addEventListener('click', openNew);
